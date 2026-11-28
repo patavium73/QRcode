@@ -1,20 +1,59 @@
 /**
  * QR Studio - Application Controller
  * Handles user interactions, QR data encoding, real-time preview,
- * PRO feature unlocks ($5/yr), donation modal, and file exports.
+ * User Authentication (Registration / Login), strict PRO gating ($5/yr),
+ * voluntary donation modal, and file exports.
  */
 document.addEventListener('DOMContentLoaded', function() {
     'use strict';
 
+    // -------------------------------------------------------------------------
+    // User & Session Database Helpers (LocalStorage)
+    // -------------------------------------------------------------------------
+    function getStoredUsers() {
+        try {
+            return JSON.parse(localStorage.getItem('qr_users_db') || '{}');
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveStoredUsers(users) {
+        localStorage.setItem('qr_users_db', JSON.stringify(users));
+    }
+
+    function getActiveSession() {
+        try {
+            const raw = localStorage.getItem('qr_user_session');
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function setActiveSession(user) {
+        if (!user) {
+            localStorage.removeItem('qr_user_session');
+        } else {
+            localStorage.setItem('qr_user_session', JSON.stringify(user));
+            // Also synchronize with users database
+            const db = getStoredUsers();
+            db[user.email.toLowerCase()] = user;
+            saveStoredUsers(db);
+        }
+    }
+
     // App State
+    const currentUser = getActiveSession();
     const state = {
         activeTab: 'url',
-        isPro: localStorage.getItem('qr_pro_unlocked') === 'true',
-        proPreviewMode: true, // Allows users to test PRO features in real-time
+        user: currentUser,
+        // PRO is strictly true ONLY when user is logged in AND has isPro === true
+        isPro: !!(currentUser && currentUser.isPro),
         resolution: 1000,
         uploadedLogo: null,
         presetLogo: null,
-        // Active data
+        // Active content
         url: 'https://google.com',
         wifi: {
             ssid: 'Casa_WiFi_5G',
@@ -27,7 +66,7 @@ document.addEventListener('DOMContentLoaded', function() {
             handle: 'mio_profilo'
         },
         text: 'Benvenuto in QR Studio! Scansiona per scoprire di più.',
-        // Style Options
+        // Style Options (Free defaults)
         dotStyle: 'square',
         dotColor: '#0f172a',
         dotColor2: '#3b82f6',
@@ -58,6 +97,7 @@ document.addEventListener('DOMContentLoaded', function() {
         scanDecodedText: document.getElementById('scan-decoded-text'),
         scanTypeBadge: document.getElementById('scan-type-badge'),
         proStatusBadge: document.getElementById('pro-status-badge'),
+        headerUserZone: document.getElementById('header-user-zone'),
         themeToggle: document.getElementById('theme-toggle'),
         themeIcon: document.getElementById('theme-icon'),
         
@@ -65,22 +105,17 @@ document.addEventListener('DOMContentLoaded', function() {
         tabButtons: document.querySelectorAll('.tab-btn'),
         tabPanes: document.querySelectorAll('.tab-pane'),
         
-        // URL inputs
+        // Content inputs
         inputUrl: document.getElementById('input-url'),
-        
-        // WiFi inputs
         inputWifiSsid: document.getElementById('wifi-ssid'),
         inputWifiPass: document.getElementById('wifi-password'),
         inputWifiEnc: document.getElementById('wifi-encryption'),
         inputWifiHidden: document.getElementById('wifi-hidden'),
         btnToggleWifiPass: document.getElementById('toggle-wifi-pass'),
         
-        // Social inputs
         selectSocialPlatform: document.getElementById('social-platform'),
         inputSocialHandle: document.getElementById('social-handle'),
         socialPrefix: document.getElementById('social-prefix'),
-        
-        // Text inputs
         inputText: document.getElementById('input-text'),
         
         // Basic Customization
@@ -89,8 +124,13 @@ document.addEventListener('DOMContentLoaded', function() {
         colorPresets: document.querySelectorAll('.color-preset'),
         selectEcc: document.getElementById('ecc-level'),
         
-        // PRO Customization
-        proWarningBanner: document.getElementById('pro-feature-notice'),
+        // PRO Card & Elements
+        cardProFeatures: document.getElementById('card-pro-features'),
+        proLockedOverlay: document.getElementById('pro-locked-overlay'),
+        btnLockAuth: document.getElementById('btn-lock-auth'),
+        btnLockUpgrade: document.getElementById('btn-lock-upgrade'),
+        proBannerStatusText: document.getElementById('pro-banner-status-text'),
+        
         logoFileInput: document.getElementById('logo-file-input'),
         removeLogoBtn: document.getElementById('remove-logo-btn'),
         presetLogoBtns: document.querySelectorAll('.preset-logo-btn'),
@@ -107,7 +147,6 @@ document.addEventListener('DOMContentLoaded', function() {
         gradientSelect: document.getElementById('gradient-type'),
         gradientColor2Group: document.getElementById('gradient-color2-group'),
         colorPickerDot2: document.getElementById('dot-color-2'),
-        
         toggleTransparentBg: document.getElementById('transparent-bg'),
         
         frameStyleSelect: document.getElementById('frame-style'),
@@ -133,10 +172,30 @@ document.addEventListener('DOMContentLoaded', function() {
         donationModal: document.getElementById('donation-modal'),
         closeDonationModalBtn: document.getElementById('close-donation-modal'),
         
-        // Pro modal
+        // Auth Modal & Elements
+        authModal: document.getElementById('auth-modal'),
+        closeAuthModalBtn: document.getElementById('close-auth-modal'),
+        tabAuthLogin: document.getElementById('tab-auth-login'),
+        tabAuthRegister: document.getElementById('tab-auth-register'),
+        authPaneLogin: document.getElementById('auth-pane-login'),
+        authPaneRegister: document.getElementById('auth-pane-register'),
+        formLogin: document.getElementById('form-login'),
+        formRegister: document.getElementById('form-register'),
+        loginEmail: document.getElementById('login-email'),
+        loginPassword: document.getElementById('login-password'),
+        regName: document.getElementById('reg-name'),
+        regEmail: document.getElementById('reg-email'),
+        regPassword: document.getElementById('reg-password'),
+        
+        // Pro Modal & Elements
         unlockProBtn: document.getElementById('btn-unlock-pro'),
         proModal: document.getElementById('pro-modal'),
         closeProModalBtn: document.getElementById('close-pro-modal'),
+        proModalUserInfo: document.getElementById('pro-modal-user-info'),
+        proModalUserEmail: document.getElementById('pro-modal-user-email'),
+        proModalUnauthWarning: document.getElementById('pro-modal-unauth-warning'),
+        proModalCheckoutFields: document.getElementById('pro-modal-checkout-fields'),
+        btnProSwitchToAuth: document.getElementById('btn-pro-switch-to-auth'),
         confirmProPurchaseBtn: document.getElementById('btn-confirm-pro-purchase'),
         promoCodeInput: document.getElementById('promo-code-input'),
         applyPromoBtn: document.getElementById('btn-apply-promo')
@@ -154,7 +213,7 @@ document.addEventListener('DOMContentLoaded', function() {
         facebook:  { prefix: 'facebook.com/',   base: 'https://facebook.com/' }
     };
 
-    // Built-in SVG Icons for Logo Presets (stored as Image Data URLs)
+    // Built-in SVG Icons for Logo Presets
     const presetSvgIcons = {
         wifi: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#0f172a"><path d="M12 3c-4.97 0-9.48 2.02-12.73 5.27l1.41 1.41c2.89-2.89 6.88-4.68 11.32-4.68s8.43 1.79 11.32 4.68l1.41-1.41c-3.25-3.25-7.76-5.27-12.73-5.27zm0 6c-3.31 0-6.32 1.35-8.49 3.51l1.41 1.41c1.81-1.81 4.31-2.92 7.08-2.92s5.27 1.11 7.08 2.92l1.41-1.41c-2.17-2.16-5.18-3.51-8.49-3.51zm0 6c-1.66 0-3.16.67-4.24 1.76l4.24 4.24 4.24-4.24c-1.08-1.09-2.58-1.76-4.24-1.76z"/></svg>`,
         instagram: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#E1306C"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`,
@@ -164,9 +223,6 @@ document.addEventListener('DOMContentLoaded', function() {
         shop: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#10B981"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h4v2c0 .55.45 1 1 1s1-.45 1-1V8h2v12z"/></svg>`
     };
 
-    /**
-     * Convert SVG string to HTMLImageElement
-     */
     function createSvgImage(svgString) {
         const img = new Image();
         const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
@@ -178,9 +234,14 @@ document.addEventListener('DOMContentLoaded', function() {
         return img;
     }
 
-    /**
-     * Compute Raw QR payload according to active tab
-     */
+    function escapeWifi(str) {
+        return str.replace(/\\/g, '\\\\')
+                  .replace(/;/g, '\\;')
+                  .replace(/:/g, '\\:')
+                  .replace(/,/g, '\\,')
+                  .replace(/"/g, '\\"');
+    }
+
     function getQrPayload() {
         switch (state.activeTab) {
             case 'wifi':
@@ -188,7 +249,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 const pass = state.wifi.password;
                 const enc = state.wifi.encryption;
                 const hid = state.wifi.hidden ? 'true' : 'false';
-                // Standard WiFi QR protocol: WIFI:S:MySSID;T:WPA;P:MyPass;H:false;;
                 return `WIFI:S:${escapeWifi(ssid)};T:${enc};P:${escapeWifi(pass)};H:${hid};;`;
 
             case 'social':
@@ -214,20 +274,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    /**
-     * Helper to escape special characters for WiFi QR standard
-     */
-    function escapeWifi(str) {
-        return str.replace(/\\/g, '\\\\')
-                  .replace(/;/g, '\\;')
-                  .replace(/:/g, '\\:')
-                  .replace(/,/g, '\\,')
-                  .replace(/"/g, '\\"');
-    }
-
-    /**
-     * Update Inspector / Decoder Preview UI
-     */
     function updateInspector(payload) {
         if (!elements.scanDecodedText) return;
 
@@ -247,9 +293,9 @@ document.addEventListener('DOMContentLoaded', function() {
         elements.scanDecodedText.textContent = displayText;
     }
 
-    /**
-     * Main Render Routine
-     */
+    // -------------------------------------------------------------------------
+    // Main QR Render Routine (Strict PRO Gating)
+    // -------------------------------------------------------------------------
     let renderDebounceTimer = null;
     function renderQR() {
         clearTimeout(renderDebounceTimer);
@@ -258,44 +304,37 @@ document.addEventListener('DOMContentLoaded', function() {
                 const payload = getQrPayload();
                 updateInspector(payload);
 
-                // Determine active logo
-                let activeLogo = null;
-                if (state.isPro || state.proPreviewMode) {
-                    activeLogo = state.uploadedLogo || state.presetLogo || null;
-                }
+                // STRICT PRO CHECK: If user is not PRO, all advanced stylings and logo are strictly disabled!
+                const isProActive = state.isPro;
 
-                // Error correction level: use High (H) automatically when logo or high styling is enabled
-                let ecc = QRCodeGenerator.CorrectLevel.H;
-                if (elements.selectEcc) {
-                    ecc = parseInt(elements.selectEcc.value, 10);
-                }
-                if (activeLogo) {
-                    ecc = QRCodeGenerator.CorrectLevel.H; // Crucial for scan reliability
-                }
+                let activeLogo = isProActive ? (state.uploadedLogo || state.presetLogo || null) : null;
+                let ecc = activeLogo ? QRCodeGenerator.CorrectLevel.H : (parseInt(elements.selectEcc.value, 10) || QRCodeGenerator.CorrectLevel.H);
 
                 const renderer = new QRRenderer({
                     text: payload,
                     size: 800,
                     errorCorrectionLevel: ecc,
-                    // Dots styling
-                    dotStyle: (state.isPro || state.proPreviewMode) ? state.dotStyle : 'square',
+                    // If not PRO, dots must be standard square
+                    dotStyle: isProActive ? state.dotStyle : 'square',
                     dotColor: state.dotColor,
                     dotColor2: state.dotColor2,
-                    gradientType: (state.isPro || state.proPreviewMode) ? state.gradientType : 'none',
+                    // If not PRO, gradients are disabled
+                    gradientType: isProActive ? state.gradientType : 'none',
                     gradientAngle: state.gradientAngle,
                     bgColor: state.bgColor,
-                    transparentBg: (state.isPro || state.proPreviewMode) ? state.transparentBg : false,
-                    // Corners
-                    cornerFrameStyle: (state.isPro || state.proPreviewMode) ? state.cornerFrameStyle : 'square',
-                    cornerDotStyle: (state.isPro || state.proPreviewMode) ? state.cornerDotStyle : 'square',
-                    cornerColor: (state.isPro || state.proPreviewMode) ? state.cornerColor : '',
-                    // Logo
+                    // If not PRO, transparent background is disabled
+                    transparentBg: isProActive ? state.transparentBg : false,
+                    // If not PRO, corners must be standard square
+                    cornerFrameStyle: isProActive ? state.cornerFrameStyle : 'square',
+                    cornerDotStyle: isProActive ? state.cornerDotStyle : 'square',
+                    cornerColor: isProActive ? state.cornerColor : '',
+                    // Logo is strictly disabled unless PRO
                     logoImage: activeLogo,
                     logoSize: state.logoSize,
                     logoBorderRadius: state.logoBorderRadius,
                     logoBgColor: state.logoBgColor,
-                    // Frame
-                    frameStyle: (state.isPro || state.proPreviewMode) ? state.frameStyle : 'none',
+                    // Frame & CTA disabled unless PRO
+                    frameStyle: isProActive ? state.frameStyle : 'none',
                     frameText: state.frameText,
                     frameColor: state.frameColor,
                     frameTextColor: state.frameTextColor
@@ -309,9 +348,264 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 40);
     }
 
-    /**
-     * Setup Event Listeners
-     */
+    // -------------------------------------------------------------------------
+    // UI Updates based on Auth & PRO Status
+    // -------------------------------------------------------------------------
+    function updateAuthAndProUI() {
+        const user = state.user;
+        const isPro = !!(user && user.isPro);
+        state.isPro = isPro;
+
+        // 1. Header User Profile Zone
+        if (elements.headerUserZone) {
+            if (user) {
+                const initial = (user.name || user.email || 'U').charAt(0).toUpperCase();
+                const tierClass = isPro ? 'tier-pro' : 'tier-free';
+                const tierLabel = isPro ? '⭐ PRO' : 'Free';
+                elements.headerUserZone.innerHTML = `
+                    <div class="user-profile-widget" title="${user.email}">
+                        <div class="user-avatar-circle">${initial}</div>
+                        <span>${escapeHtml(user.name || user.email.split('@')[0])}</span>
+                        <span class="user-tier-pill ${tierClass}">${tierLabel}</span>
+                        <button type="button" class="btn-logout" id="btn-user-logout" title="Disconnetti account">Esci</button>
+                    </div>
+                `;
+                const logoutBtn = document.getElementById('btn-user-logout');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', handleLogout);
+                }
+            } else {
+                elements.headerUserZone.innerHTML = `
+                    <button type="button" class="btn-auth-trigger" id="btn-open-auth">
+                        <span>👤</span> Accedi / Registrati
+                    </button>
+                `;
+                const openAuthBtn = document.getElementById('btn-open-auth');
+                if (openAuthBtn) {
+                    openAuthBtn.addEventListener('click', () => openAuthModal('login'));
+                }
+            }
+        }
+
+        // 2. Header PRO Badge
+        if (elements.proStatusBadge) {
+            if (isPro) {
+                elements.proStatusBadge.innerHTML = '<span>⭐</span> PRO ATTIVO';
+                elements.proStatusBadge.classList.add('pro-active');
+            } else {
+                elements.proStatusBadge.innerHTML = '<span>🔒</span> PRO (5$/anno)';
+                elements.proStatusBadge.classList.remove('pro-active');
+            }
+        }
+
+        // 3. Card 3 Locking (Lock Overlay & Control Disable)
+        if (elements.cardProFeatures) {
+            if (isPro) {
+                elements.cardProFeatures.classList.remove('is-locked');
+                if (elements.proBannerStatusText) {
+                    elements.proBannerStatusText.textContent = `Attivo per l'account ${user.email} (Scadenza: ${user.proExpires || '1 anno'}).`;
+                }
+            } else {
+                elements.cardProFeatures.classList.add('is-locked');
+                if (elements.proBannerStatusText) {
+                    elements.proBannerStatusText.textContent = user
+                        ? 'Non attivo su questo account. Abbonati a 5$/anno per sbloccare.'
+                        : 'Non attivo. Registrati e abbonati a 5$/anno per sbloccare.';
+                }
+            }
+        }
+
+        // Disable or Enable PRO Input controls
+        const proInputs = [
+            elements.logoFileInput,
+            elements.sliderLogoSize,
+            elements.sliderLogoRadius,
+            elements.cornerColorPicker,
+            elements.gradientSelect,
+            elements.colorPickerDot2,
+            elements.toggleTransparentBg,
+            elements.frameStyleSelect,
+            elements.inputFrameText
+        ];
+        proInputs.forEach(input => {
+            if (input) input.disabled = !isPro;
+        });
+
+        // Re-render QR code with appropriate permissions
+        renderQR();
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, function(m) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // Auth Handlers (Login / Register / Logout)
+    // -------------------------------------------------------------------------
+    function openAuthModal(defaultTab = 'login') {
+        if (!elements.authModal) return;
+        switchAuthTab(defaultTab);
+        elements.authModal.style.display = 'flex';
+    }
+
+    function closeAuthModal() {
+        if (elements.authModal) elements.authModal.style.display = 'none';
+    }
+
+    function switchAuthTab(tab) {
+        if (tab === 'register') {
+            elements.tabAuthRegister.classList.add('active');
+            elements.tabAuthLogin.classList.remove('active');
+            elements.authPaneRegister.classList.add('active');
+            elements.authPaneLogin.classList.remove('active');
+        } else {
+            elements.tabAuthLogin.classList.add('active');
+            elements.tabAuthRegister.classList.remove('active');
+            elements.authPaneLogin.classList.add('active');
+            elements.authPaneRegister.classList.remove('active');
+        }
+    }
+
+    function handleRegister() {
+        const name = (elements.regName.value || '').trim();
+        const email = (elements.regEmail.value || '').trim().toLowerCase();
+        const pass = elements.regPassword.value;
+
+        if (!name || !email || !pass) {
+            showToast('Compila tutti i campi obbligatori.');
+            return;
+        }
+        if (pass.length < 6) {
+            showToast('La password deve contenere almeno 6 caratteri.');
+            return;
+        }
+
+        const db = getStoredUsers();
+        if (db[email]) {
+            showToast('Esiste già un account con questa email. Accedi.');
+            switchAuthTab('login');
+            elements.loginEmail.value = email;
+            return;
+        }
+
+        const newUser = {
+            id: 'user_' + Date.now(),
+            name: name,
+            email: email,
+            password: pass, // Local client demo authentication
+            isPro: false,
+            registeredAt: new Date().toISOString()
+        };
+
+        setActiveSession(newUser);
+        state.user = newUser;
+        closeAuthModal();
+        updateAuthAndProUI();
+        showToast(`🎉 Benvenuto ${name}! Account creato con successo.`);
+    }
+
+    function handleLogin() {
+        const email = (elements.loginEmail.value || '').trim().toLowerCase();
+        const pass = elements.loginPassword.value;
+
+        if (!email || !pass) {
+            showToast('Inserisci email e password.');
+            return;
+        }
+
+        const db = getStoredUsers();
+        const existing = db[email];
+
+        if (existing) {
+            if (existing.password && existing.password !== pass) {
+                showToast('Password errata. Riprova.');
+                return;
+            }
+            setActiveSession(existing);
+            state.user = existing;
+            closeAuthModal();
+            updateAuthAndProUI();
+            showToast(`Bentornato, ${existing.name || existing.email}!`);
+        } else {
+            // Auto-provision demo account if not found
+            const newUser = {
+                id: 'user_' + Date.now(),
+                name: email.split('@')[0],
+                email: email,
+                password: pass,
+                isPro: false,
+                registeredAt: new Date().toISOString()
+            };
+            setActiveSession(newUser);
+            state.user = newUser;
+            closeAuthModal();
+            updateAuthAndProUI();
+            showToast(`Accesso effettuato come ${newUser.name}.`);
+        }
+    }
+
+    function handleLogout() {
+        setActiveSession(null);
+        state.user = null;
+        state.isPro = false;
+        state.uploadedLogo = null;
+        state.presetLogo = null;
+        updateAuthAndProUI();
+        showToast('Disconnessione effettuata. Le funzioni PRO sono state bloccate.');
+    }
+
+    // -------------------------------------------------------------------------
+    // PRO Subscription Purchase Flow ($5/year)
+    // -------------------------------------------------------------------------
+    function openProModal() {
+        if (!elements.proModal) return;
+
+        // Verify if user is registered and logged in
+        if (!state.user) {
+            if (elements.proModalUnauthWarning) elements.proModalUnauthWarning.style.display = 'block';
+            if (elements.proModalUserInfo) elements.proModalUserInfo.style.display = 'none';
+            if (elements.proModalCheckoutFields) elements.proModalCheckoutFields.style.opacity = '0.4';
+            if (elements.confirmProPurchaseBtn) elements.confirmProPurchaseBtn.disabled = true;
+        } else {
+            if (elements.proModalUnauthWarning) elements.proModalUnauthWarning.style.display = 'none';
+            if (elements.proModalUserInfo) {
+                elements.proModalUserInfo.style.display = 'block';
+                elements.proModalUserEmail.textContent = `${state.user.name || ''} (${state.user.email})`;
+            }
+            if (elements.proModalCheckoutFields) elements.proModalCheckoutFields.style.opacity = '1';
+            if (elements.confirmProPurchaseBtn) elements.confirmProPurchaseBtn.disabled = false;
+        }
+
+        elements.proModal.style.display = 'flex';
+    }
+
+    function activateProPlanForUser() {
+        if (!state.user) {
+            if (elements.proModal) elements.proModal.style.display = 'none';
+            openAuthModal('register');
+            showToast('⚠️ Registrati prima di completare l\'acquisto dell\'abbonamento PRO.');
+            return;
+        }
+
+        // Calculate 1 year expiry
+        const now = new Date();
+        now.setFullYear(now.getFullYear() + 1);
+        const expiryDateStr = now.toLocaleDateString('it-IT');
+
+        state.user.isPro = true;
+        state.user.proExpires = expiryDateStr;
+        setActiveSession(state.user);
+
+        if (elements.proModal) elements.proModal.style.display = 'none';
+        updateAuthAndProUI();
+        showToast(`👑 Abbonamento PRO attivato per 1 anno! Benvenuto nella versione professionale.`);
+    }
+
+    // -------------------------------------------------------------------------
+    // Setup Event Listeners
+    // -------------------------------------------------------------------------
     function initEvents() {
         // 1. Tab Switching
         elements.tabButtons.forEach(btn => {
@@ -324,7 +618,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 const targetPane = document.getElementById(`pane-${state.activeTab}`);
                 if (targetPane) targetPane.classList.add('active');
 
-                // Adjust default frame text based on tab
                 if (state.frameStyle !== 'none') {
                     if (state.activeTab === 'wifi') state.frameText = 'CONNETTITI AL WI-FI';
                     else if (state.activeTab === 'social') state.frameText = 'SEGUIMI SUI SOCIAL';
@@ -428,9 +721,26 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
-        // 7. PRO: Custom Logo Upload
+        // 7. PRO Locked Overlay Buttons
+        if (elements.btnLockAuth) {
+            elements.btnLockAuth.addEventListener('click', () => {
+                openAuthModal(state.user ? 'login' : 'register');
+            });
+        }
+        if (elements.btnLockUpgrade) {
+            elements.btnLockUpgrade.addEventListener('click', () => {
+                openProModal();
+            });
+        }
+
+        // 8. PRO Custom Logo Upload
         if (elements.logoFileInput) {
             elements.logoFileInput.addEventListener('change', (e) => {
+                if (!state.isPro) {
+                    showToast('🔒 Questa funzione richiede un account registrato con abbonamento PRO.');
+                    openProModal();
+                    return;
+                }
                 const file = e.target.files[0];
                 if (!file) return;
 
@@ -471,6 +781,11 @@ document.addEventListener('DOMContentLoaded', function() {
         // Preset Logo Buttons
         elements.presetLogoBtns.forEach(btn => {
             btn.addEventListener('click', () => {
+                if (!state.isPro) {
+                    showToast('🔒 L\'inserimento di loghi richiede l\'abbonamento PRO (5$/anno).');
+                    openProModal();
+                    return;
+                }
                 const iconName = btn.getAttribute('data-icon');
                 elements.presetLogoBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
@@ -486,6 +801,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Logo Sliders
         if (elements.sliderLogoSize) {
             elements.sliderLogoSize.addEventListener('input', (e) => {
+                if (!state.isPro) return;
                 const val = parseFloat(e.target.value);
                 state.logoSize = val / 100;
                 if (elements.valLogoSize) elements.valLogoSize.textContent = `${val}%`;
@@ -494,15 +810,21 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         if (elements.sliderLogoRadius) {
             elements.sliderLogoRadius.addEventListener('input', (e) => {
+                if (!state.isPro) return;
                 state.logoBorderRadius = parseInt(e.target.value, 10);
                 if (elements.valLogoRadius) elements.valLogoRadius.textContent = `${state.logoBorderRadius}px`;
                 renderQR();
             });
         }
 
-        // 8. PRO: Dots Style
+        // 9. PRO Dots Style
         elements.dotsStyleBtns.forEach(btn => {
             btn.addEventListener('click', () => {
+                if (!state.isPro) {
+                    showToast('🔒 Gli stili dei punti sono riservati agli abbonati PRO.');
+                    openProModal();
+                    return;
+                }
                 elements.dotsStyleBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 state.dotStyle = btn.getAttribute('data-style');
@@ -510,33 +832,52 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
 
-        // 9. PRO: Corners Style
+        // 10. PRO Corner Styles
         elements.cornerFrameBtns.forEach(btn => {
             btn.addEventListener('click', () => {
+                if (!state.isPro) {
+                    showToast('🔒 La personalizzazione degli angoli richiede l\'abbonamento PRO.');
+                    openProModal();
+                    return;
+                }
                 elements.cornerFrameBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 state.cornerFrameStyle = btn.getAttribute('data-corner');
                 renderQR();
             });
         });
+
         elements.cornerDotBtns.forEach(btn => {
             btn.addEventListener('click', () => {
+                if (!state.isPro) {
+                    showToast('🔒 Gli stili degli angoli richiedono l\'abbonamento PRO.');
+                    openProModal();
+                    return;
+                }
                 elements.cornerDotBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 state.cornerDotStyle = btn.getAttribute('data-corner-dot');
                 renderQR();
             });
         });
+
         if (elements.cornerColorPicker) {
             elements.cornerColorPicker.addEventListener('input', (e) => {
+                if (!state.isPro) return;
                 state.cornerColor = e.target.value;
                 renderQR();
             });
         }
 
-        // 10. PRO: Gradients
+        // 11. PRO Gradients
         if (elements.gradientSelect) {
             elements.gradientSelect.addEventListener('change', (e) => {
+                if (!state.isPro) {
+                    elements.gradientSelect.value = 'none';
+                    showToast('🔒 I gradienti di colore richiedono l\'abbonamento PRO (5$/anno).');
+                    openProModal();
+                    return;
+                }
                 state.gradientType = e.target.value;
                 if (elements.gradientColor2Group) {
                     elements.gradientColor2Group.style.display = (state.gradientType !== 'none') ? 'block' : 'none';
@@ -546,22 +887,35 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         if (elements.colorPickerDot2) {
             elements.colorPickerDot2.addEventListener('input', (e) => {
+                if (!state.isPro) return;
                 state.dotColor2 = e.target.value;
                 renderQR();
             });
         }
 
-        // 11. PRO: Transparent Background
+        // 12. PRO Transparent Background
         if (elements.toggleTransparentBg) {
             elements.toggleTransparentBg.addEventListener('change', (e) => {
+                if (!state.isPro) {
+                    elements.toggleTransparentBg.checked = false;
+                    showToast('🔒 Lo sfondo trasparente richiede l\'abbonamento PRO.');
+                    openProModal();
+                    return;
+                }
                 state.transparentBg = e.target.checked;
                 renderQR();
             });
         }
 
-        // 12. PRO: Frame / CTA
+        // 13. PRO Frame / CTA
         if (elements.frameStyleSelect) {
             elements.frameStyleSelect.addEventListener('change', (e) => {
+                if (!state.isPro) {
+                    elements.frameStyleSelect.value = 'none';
+                    showToast('🔒 Le cornici con Call To Action richiedono l\'abbonamento PRO.');
+                    openProModal();
+                    return;
+                }
                 state.frameStyle = e.target.value;
                 if (elements.frameTextInputGroup) {
                     elements.frameTextInputGroup.style.display = (state.frameStyle !== 'none') ? 'block' : 'none';
@@ -571,47 +925,54 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         if (elements.inputFrameText) {
             elements.inputFrameText.addEventListener('input', (e) => {
+                if (!state.isPro) return;
                 state.frameText = e.target.value;
                 renderQR();
             });
         }
 
-        // 13. Resolution Selection
+        // 14. Resolution Selection (2000px & 4000px require PRO)
         if (elements.resolutionSelect) {
             elements.resolutionSelect.addEventListener('change', (e) => {
-                state.resolution = parseInt(e.target.value, 10);
+                const val = parseInt(e.target.value, 10);
+                if ((val === 2000 || val === 4000) && !state.isPro) {
+                    elements.resolutionSelect.value = '1000';
+                    showToast('🔒 Le risoluzioni Ultra-HD 2000px e 4K richiedono l\'abbonamento PRO.');
+                    openProModal();
+                    return;
+                }
+                state.resolution = val;
             });
         }
 
-        // 14. Download PNG
+        // 15. Download PNG
         if (elements.downloadPngBtn) {
             elements.downloadPngBtn.addEventListener('click', () => {
                 downloadPNG();
             });
         }
 
-        // 15. Download SVG
+        // 16. Download SVG (Strictly requires PRO)
         if (elements.downloadSvgBtn) {
             elements.downloadSvgBtn.addEventListener('click', () => {
+                if (!state.isPro) {
+                    showToast('🔒 Il download in formato vettoriale SVG richiede l\'abbonamento PRO.');
+                    openProModal();
+                    return;
+                }
                 downloadSVG();
             });
         }
 
-        // 16. Copy to Clipboard
+        // 17. Copy to Clipboard & Print
         if (elements.copyClipboardBtn) {
-            elements.copyClipboardBtn.addEventListener('click', () => {
-                copyToClipboard();
-            });
+            elements.copyClipboardBtn.addEventListener('click', copyToClipboard);
         }
-
-        // 17. Print QR
         if (elements.printBtn) {
-            elements.printBtn.addEventListener('click', () => {
-                printQRCode();
-            });
+            elements.printBtn.addEventListener('click', printQRCode);
         }
 
-        // 18. Donation Presets & Input
+        // 18. Voluntary Donation
         elements.donationAmountBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 elements.donationAmountBtns.forEach(b => b.classList.remove('active'));
@@ -640,89 +1001,113 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         if (elements.submitDonationBtn) {
-            elements.submitDonationBtn.addEventListener('click', () => {
-                openDonationModal();
-            });
+            elements.submitDonationBtn.addEventListener('click', openDonationModal);
         }
-
         if (elements.closeDonationModalBtn) {
             elements.closeDonationModalBtn.addEventListener('click', () => {
                 if (elements.donationModal) elements.donationModal.style.display = 'none';
             });
         }
 
-        // 19. Pro Subscription Modal
-        if (elements.unlockProBtn) {
-            elements.unlockProBtn.addEventListener('click', () => {
-                openProModal();
+        // 19. Auth Modal Events
+        if (elements.closeAuthModalBtn) {
+            elements.closeAuthModalBtn.addEventListener('click', closeAuthModal);
+        }
+        if (elements.tabAuthLogin) {
+            elements.tabAuthLogin.addEventListener('click', () => switchAuthTab('login'));
+        }
+        if (elements.tabAuthRegister) {
+            elements.tabAuthRegister.addEventListener('click', () => switchAuthTab('register'));
+        }
+        if (elements.formLogin) {
+            elements.formLogin.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleLogin();
             });
+        }
+        if (elements.formRegister) {
+            elements.formRegister.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleRegister();
+            });
+        }
+
+        // 20. Pro Modal Events
+        if (elements.unlockProBtn) {
+            elements.unlockProBtn.addEventListener('click', openProModal);
+        }
+        if (elements.proStatusBadge) {
+            elements.proStatusBadge.addEventListener('click', openProModal);
         }
         if (elements.closeProModalBtn) {
             elements.closeProModalBtn.addEventListener('click', () => {
                 if (elements.proModal) elements.proModal.style.display = 'none';
             });
         }
-        if (elements.confirmProPurchaseBtn) {
-            elements.confirmProPurchaseBtn.addEventListener('click', () => {
-                activateProPlan();
+        if (elements.btnProSwitchToAuth) {
+            elements.btnProSwitchToAuth.addEventListener('click', () => {
+                if (elements.proModal) elements.proModal.style.display = 'none';
+                openAuthModal('register');
             });
+        }
+        if (elements.confirmProPurchaseBtn) {
+            elements.confirmProPurchaseBtn.addEventListener('click', activateProPlanForUser);
         }
         if (elements.applyPromoBtn) {
             elements.applyPromoBtn.addEventListener('click', () => {
                 const code = (elements.promoCodeInput.value || '').trim().toUpperCase();
-                if (code === 'PRO2026' || code === 'VIP' || code === 'FREE') {
-                    activateProPlan();
-                    showToast('Codice valido! PRO attivato con successo per 1 anno.');
+                if (code === 'PRO2026' || code === 'VIP' || code === 'PRO') {
+                    activateProPlanForUser();
                 } else {
                     showToast('Codice coupon non valido. Prova "PRO2026" per testare.');
                 }
             });
         }
 
-        // 20. Theme Toggle
+        // 21. Theme Toggle
         if (elements.themeToggle) {
-            elements.themeToggle.addEventListener('click', () => {
-                toggleTheme();
-            });
+            elements.themeToggle.addEventListener('click', toggleTheme);
         }
 
-        // Close Modals when clicking outside
+        // Close Modals on backdrop click
         window.addEventListener('click', (e) => {
             if (e.target === elements.donationModal) elements.donationModal.style.display = 'none';
             if (e.target === elements.proModal) elements.proModal.style.display = 'none';
+            if (e.target === elements.authModal) elements.authModal.style.display = 'none';
         });
     }
 
-    /**
-     * Download PNG at desired resolution
-     */
+    // -------------------------------------------------------------------------
+    // Downloads: PNG & SVG
+    // -------------------------------------------------------------------------
     function downloadPNG() {
         const payload = getQrPayload();
         const exportCanvas = document.createElement('canvas');
         const scale = (state.resolution || 1000) / 800;
+        const isProActive = state.isPro;
 
-        let activeLogo = (state.isPro || state.proPreviewMode) ? (state.uploadedLogo || state.presetLogo || null) : null;
+        let activeLogo = isProActive ? (state.uploadedLogo || state.presetLogo || null) : null;
         let ecc = activeLogo ? QRCodeGenerator.CorrectLevel.H : (parseInt(elements.selectEcc.value, 10) || QRCodeGenerator.CorrectLevel.H);
 
         const renderer = new QRRenderer({
             text: payload,
             size: state.resolution || 1000,
             errorCorrectionLevel: ecc,
-            dotStyle: (state.isPro || state.proPreviewMode) ? state.dotStyle : 'square',
+            dotStyle: isProActive ? state.dotStyle : 'square',
             dotColor: state.dotColor,
             dotColor2: state.dotColor2,
-            gradientType: (state.isPro || state.proPreviewMode) ? state.gradientType : 'none',
+            gradientType: isProActive ? state.gradientType : 'none',
             gradientAngle: state.gradientAngle,
             bgColor: state.bgColor,
-            transparentBg: (state.isPro || state.proPreviewMode) ? state.transparentBg : false,
-            cornerFrameStyle: (state.isPro || state.proPreviewMode) ? state.cornerFrameStyle : 'square',
-            cornerDotStyle: (state.isPro || state.proPreviewMode) ? state.cornerDotStyle : 'square',
-            cornerColor: (state.isPro || state.proPreviewMode) ? state.cornerColor : '',
+            transparentBg: isProActive ? state.transparentBg : false,
+            cornerFrameStyle: isProActive ? state.cornerFrameStyle : 'square',
+            cornerDotStyle: isProActive ? state.cornerDotStyle : 'square',
+            cornerColor: isProActive ? state.cornerColor : '',
             logoImage: activeLogo,
             logoSize: state.logoSize,
             logoBorderRadius: state.logoBorderRadius * scale,
             logoBgColor: state.logoBgColor,
-            frameStyle: (state.isPro || state.proPreviewMode) ? state.frameStyle : 'none',
+            frameStyle: isProActive ? state.frameStyle : 'none',
             frameText: state.frameText,
             frameColor: state.frameColor,
             frameTextColor: state.frameTextColor
@@ -737,24 +1122,25 @@ document.addEventListener('DOMContentLoaded', function() {
         showToast(`Immagine PNG (${state.resolution}x${state.resolution}px) scaricata!`);
     }
 
-    /**
-     * Download Vector SVG
-     */
     function downloadSVG() {
-        const payload = getQrPayload();
-        let ecc = QRCodeGenerator.CorrectLevel.H;
+        if (!state.isPro) {
+            showToast('🔒 Il download in formato vettoriale SVG richiede l\'abbonamento PRO.');
+            openProModal();
+            return;
+        }
 
+        const payload = getQrPayload();
         const renderer = new QRRenderer({
             text: payload,
             size: 1000,
-            errorCorrectionLevel: ecc,
-            dotStyle: (state.isPro || state.proPreviewMode) ? state.dotStyle : 'square',
+            errorCorrectionLevel: QRCodeGenerator.CorrectLevel.H,
+            dotStyle: state.dotStyle,
             dotColor: state.dotColor,
             bgColor: state.bgColor,
-            transparentBg: (state.isPro || state.proPreviewMode) ? state.transparentBg : false,
-            cornerFrameStyle: (state.isPro || state.proPreviewMode) ? state.cornerFrameStyle : 'square',
-            cornerDotStyle: (state.isPro || state.proPreviewMode) ? state.cornerDotStyle : 'square',
-            cornerColor: (state.isPro || state.proPreviewMode) ? state.cornerColor : ''
+            transparentBg: state.transparentBg,
+            cornerFrameStyle: state.cornerFrameStyle,
+            cornerDotStyle: state.cornerDotStyle,
+            cornerColor: state.cornerColor
         });
 
         const svgContent = renderer.toSVGString();
@@ -768,12 +1154,9 @@ document.addEventListener('DOMContentLoaded', function() {
         showToast('File vettoriale SVG scaricato con successo!');
     }
 
-    /**
-     * Copy PNG to System Clipboard
-     */
     function copyToClipboard() {
         if (!navigator.clipboard || !window.ClipboardItem) {
-            showToast('Funzionalità di copia non supportata su questo browser. Scarica il file PNG.');
+            showToast('Funzione di copia non supportata su questo browser. Scarica il file PNG.');
             return;
         }
 
@@ -789,9 +1172,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    /**
-     * Print View
-     */
     function printQRCode() {
         const dataUrl = elements.qrCanvas.toDataURL('image/png');
         const printWindow = window.open('', '_blank');
@@ -851,9 +1231,9 @@ document.addEventListener('DOMContentLoaded', function() {
         printWindow.document.close();
     }
 
-    /**
-     * Donation Modal Logic
-     */
+    // -------------------------------------------------------------------------
+    // Donation Handlers
+    // -------------------------------------------------------------------------
     function openDonationModal() {
         const amount = state.donationAmount || 5;
         const method = state.donationMethod || 'stripe';
@@ -866,31 +1246,17 @@ document.addEventListener('DOMContentLoaded', function() {
         if (elements.donationModal) elements.donationModal.style.display = 'flex';
     }
 
-    /**
-     * Pro Modal Logic
-     */
-    function openProModal() {
-        if (elements.proModal) elements.proModal.style.display = 'flex';
+    const confirmDonationBtn = document.getElementById('btn-confirm-donation-action');
+    if (confirmDonationBtn) {
+        confirmDonationBtn.addEventListener('click', () => {
+            if (elements.donationModal) elements.donationModal.style.display = 'none';
+            showToast(`💖 Grazie di cuore per la tua donazione di ${state.donationAmount}$! Il tuo supporto significa tantissimo.`);
+        });
     }
 
-    /**
-     * Activate Pro Plan ($5/year)
-     */
-    function activateProPlan() {
-        state.isPro = true;
-        localStorage.setItem('qr_pro_unlocked', 'true');
-        if (elements.proStatusBadge) {
-            elements.proStatusBadge.innerHTML = '⭐ PRO ATTIVO (5$/anno)';
-            elements.proStatusBadge.classList.add('pro-active');
-        }
-        if (elements.proModal) elements.proModal.style.display = 'none';
-        showToast('🎉 Complimenti! Hai sbloccato tutte le funzionalità PRO per 1 anno!');
-        renderQR();
-    }
-
-    /**
-     * Toast Notification
-     */
+    // -------------------------------------------------------------------------
+    // Utilities: Toast & Theme
+    // -------------------------------------------------------------------------
     let toastTimeout = null;
     function showToast(msg) {
         if (!elements.toast || !elements.toastMessage) return;
@@ -899,12 +1265,9 @@ document.addEventListener('DOMContentLoaded', function() {
         clearTimeout(toastTimeout);
         toastTimeout = setTimeout(() => {
             elements.toast.classList.remove('show');
-        }, 3500);
+        }, 3800);
     }
 
-    /**
-     * Dark / Light Theme Toggle
-     */
     function toggleTheme() {
         const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
@@ -927,23 +1290,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.documentElement.setAttribute('data-theme', savedTheme);
     updateThemeIcon(savedTheme);
 
-    // Initialize Pro status badge
-    if (state.isPro && elements.proStatusBadge) {
-        elements.proStatusBadge.innerHTML = '⭐ PRO ATTIVO (5$/anno)';
-        elements.proStatusBadge.classList.add('pro-active');
-    }
-
-    // Start App
+    // Initialize App & UI
     initEvents();
-    renderQR();
-
-    // Confirm Donation Simulation
-    const confirmDonationBtn = document.getElementById('btn-confirm-donation-action');
-    if (confirmDonationBtn) {
-        confirmDonationBtn.addEventListener('click', () => {
-            if (elements.donationModal) elements.donationModal.style.display = 'none';
-            showToast(`💖 Grazie di cuore per la tua donazione di ${state.donationAmount}$! Il tuo supporto significa tantissimo.`);
-        });
-    }
-
+    updateAuthAndProUI();
 });
