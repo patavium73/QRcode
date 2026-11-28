@@ -198,7 +198,38 @@ document.addEventListener('DOMContentLoaded', function() {
         btnProSwitchToAuth: document.getElementById('btn-pro-switch-to-auth'),
         confirmProPurchaseBtn: document.getElementById('btn-confirm-pro-purchase'),
         promoCodeInput: document.getElementById('promo-code-input'),
-        applyPromoBtn: document.getElementById('btn-apply-promo')
+        applyPromoBtn: document.getElementById('btn-apply-promo'),
+
+        // Cookie Banner & Consent
+        cookieBanner: document.getElementById('cookie-banner'),
+        btnCookieAcceptAll: document.getElementById('btn-cookie-accept-all'),
+        btnCookieRejectAll: document.getElementById('btn-cookie-reject-all'),
+        btnCookiePreferences: document.getElementById('btn-cookie-preferences'),
+        cookieFloatingTrigger: document.getElementById('cookie-floating-trigger'),
+        linkCookiePolicyBanner: document.getElementById('link-cookie-policy-banner'),
+        linkCookiePreferencesBanner: document.getElementById('link-cookie-preferences-banner'),
+
+        // Cookie Preferences Modal
+        cookiePreferencesModal: document.getElementById('cookie-preferences-modal'),
+        closeCookiePrefModal: document.getElementById('close-cookie-pref-modal'),
+        cookieOptAnalytics: document.getElementById('cookie-opt-analytics'),
+        cookieOptMarketing: document.getElementById('cookie-opt-marketing'),
+        btnSaveCookiePreferences: document.getElementById('btn-save-cookie-preferences'),
+        btnPrefAcceptAll: document.getElementById('btn-pref-accept-all'),
+        btnPrefRejectAll: document.getElementById('btn-pref-reject-all'),
+
+        // Legal Modal & Tabs
+        legalModal: document.getElementById('legal-modal'),
+        closeLegalModalBtn: document.getElementById('close-legal-modal-btn'),
+        tabLegalPrivacy: document.getElementById('tab-legal-privacy'),
+        tabLegalCookie: document.getElementById('tab-legal-cookie'),
+        tabLegalTerms: document.getElementById('tab-legal-terms'),
+        legalContentPrivacy: document.getElementById('legal-content-privacy'),
+        legalContentCookie: document.getElementById('legal-content-cookie'),
+        legalContentTerms: document.getElementById('legal-content-terms'),
+        btnFooterPrivacy: document.getElementById('btn-footer-privacy'),
+        btnFooterCookie: document.getElementById('btn-footer-cookie'),
+        btnFooterTerms: document.getElementById('btn-footer-terms')
     };
 
     // Social Platform Configurations
@@ -1069,11 +1100,76 @@ document.addEventListener('DOMContentLoaded', function() {
             elements.themeToggle.addEventListener('click', toggleTheme);
         }
 
+        // 22. Cookie Consent Events
+        if (elements.btnCookieAcceptAll) {
+            elements.btnCookieAcceptAll.addEventListener('click', () => saveCookiePreferences(true, true));
+        }
+        if (elements.btnCookieRejectAll) {
+            elements.btnCookieRejectAll.addEventListener('click', () => saveCookiePreferences(false, false));
+        }
+        if (elements.btnCookiePreferences) {
+            elements.btnCookiePreferences.addEventListener('click', openCookiePreferencesModal);
+        }
+        if (elements.linkCookiePreferencesBanner) {
+            elements.linkCookiePreferencesBanner.addEventListener('click', openCookiePreferencesModal);
+        }
+        if (elements.linkCookiePolicyBanner) {
+            elements.linkCookiePolicyBanner.addEventListener('click', () => openLegalModal('cookie'));
+        }
+        if (elements.cookieFloatingTrigger) {
+            elements.cookieFloatingTrigger.addEventListener('click', openCookiePreferencesModal);
+        }
+        if (elements.closeCookiePrefModal) {
+            elements.closeCookiePrefModal.addEventListener('click', () => {
+                if (elements.cookiePreferencesModal) elements.cookiePreferencesModal.style.display = 'none';
+            });
+        }
+        if (elements.btnSaveCookiePreferences) {
+            elements.btnSaveCookiePreferences.addEventListener('click', () => {
+                const analytics = elements.cookieOptAnalytics ? elements.cookieOptAnalytics.checked : false;
+                const marketing = elements.cookieOptMarketing ? elements.cookieOptMarketing.checked : false;
+                saveCookiePreferences(analytics, marketing);
+            });
+        }
+        if (elements.btnPrefAcceptAll) {
+            elements.btnPrefAcceptAll.addEventListener('click', () => saveCookiePreferences(true, true));
+        }
+        if (elements.btnPrefRejectAll) {
+            elements.btnPrefRejectAll.addEventListener('click', () => saveCookiePreferences(false, false));
+        }
+
+        // 23. Legal Pages Modal Events
+        if (elements.closeLegalModalBtn) {
+            elements.closeLegalModalBtn.addEventListener('click', () => {
+                if (elements.legalModal) elements.legalModal.style.display = 'none';
+            });
+        }
+        if (elements.tabLegalPrivacy) {
+            elements.tabLegalPrivacy.addEventListener('click', () => switchLegalTab('privacy'));
+        }
+        if (elements.tabLegalCookie) {
+            elements.tabLegalCookie.addEventListener('click', () => switchLegalTab('cookie'));
+        }
+        if (elements.tabLegalTerms) {
+            elements.tabLegalTerms.addEventListener('click', () => switchLegalTab('terms'));
+        }
+        if (elements.btnFooterPrivacy) {
+            elements.btnFooterPrivacy.addEventListener('click', () => openLegalModal('privacy'));
+        }
+        if (elements.btnFooterCookie) {
+            elements.btnFooterCookie.addEventListener('click', () => openLegalModal('cookie'));
+        }
+        if (elements.btnFooterTerms) {
+            elements.btnFooterTerms.addEventListener('click', () => openLegalModal('terms'));
+        }
+
         // Close Modals on backdrop click
         window.addEventListener('click', (e) => {
             if (e.target === elements.donationModal) elements.donationModal.style.display = 'none';
             if (e.target === elements.proModal) elements.proModal.style.display = 'none';
             if (e.target === elements.authModal) elements.authModal.style.display = 'none';
+            if (e.target === elements.cookiePreferencesModal) elements.cookiePreferencesModal.style.display = 'none';
+            if (e.target === elements.legalModal) elements.legalModal.style.display = 'none';
         });
     }
 
@@ -1255,6 +1351,101 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // -------------------------------------------------------------------------
+    // Google Consent Mode v2 & Cookie Preferences Management
+    // -------------------------------------------------------------------------
+    const CONSENT_STORAGE_KEY = 'qr_cookie_consent_v2';
+
+    function updateGoogleConsent(analyticsGranted, marketingGranted) {
+        if (typeof window.gtag === 'function') {
+            window.gtag('consent', 'update', {
+                'analytics_storage': analyticsGranted ? 'granted' : 'denied',
+                'ad_storage': marketingGranted ? 'granted' : 'denied',
+                'ad_user_data': marketingGranted ? 'granted' : 'denied',
+                'ad_personalization': marketingGranted ? 'granted' : 'denied'
+            });
+        }
+    }
+
+    function saveCookiePreferences(analyticsGranted, marketingGranted) {
+        const consentData = {
+            necessary: true,
+            analytics: !!analyticsGranted,
+            marketing: !!marketingGranted,
+            timestamp: Date.now()
+        };
+        localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(consentData));
+        updateGoogleConsent(consentData.analytics, consentData.marketing);
+
+        if (elements.cookieBanner) elements.cookieBanner.style.display = 'none';
+        if (elements.cookiePreferencesModal) elements.cookiePreferencesModal.style.display = 'none';
+        if (elements.cookieFloatingTrigger) elements.cookieFloatingTrigger.style.display = 'flex';
+        showToast('Preferenze sui cookie salvate con successo.');
+    }
+
+    function checkCookieConsent() {
+        try {
+            const stored = localStorage.getItem(CONSENT_STORAGE_KEY);
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                updateGoogleConsent(parsed.analytics, parsed.marketing);
+                if (elements.cookieBanner) elements.cookieBanner.style.display = 'none';
+                if (elements.cookieFloatingTrigger) elements.cookieFloatingTrigger.style.display = 'flex';
+                if (elements.cookieOptAnalytics) elements.cookieOptAnalytics.checked = !!parsed.analytics;
+                if (elements.cookieOptMarketing) elements.cookieOptMarketing.checked = !!parsed.marketing;
+            } else {
+                if (elements.cookieBanner) elements.cookieBanner.style.display = 'block';
+                if (elements.cookieFloatingTrigger) elements.cookieFloatingTrigger.style.display = 'flex';
+            }
+        } catch (e) {
+            if (elements.cookieBanner) elements.cookieBanner.style.display = 'block';
+        }
+    }
+
+    function openCookiePreferencesModal() {
+        try {
+            const stored = localStorage.getItem(CONSENT_STORAGE_KEY);
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                if (elements.cookieOptAnalytics) elements.cookieOptAnalytics.checked = !!parsed.analytics;
+                if (elements.cookieOptMarketing) elements.cookieOptMarketing.checked = !!parsed.marketing;
+            } else {
+                if (elements.cookieOptAnalytics) elements.cookieOptAnalytics.checked = false;
+                if (elements.cookieOptMarketing) elements.cookieOptMarketing.checked = false;
+            }
+        } catch (e) {}
+
+        if (elements.cookiePreferencesModal) elements.cookiePreferencesModal.style.display = 'flex';
+    }
+
+    // -------------------------------------------------------------------------
+    // Legal Pages Modal (Privacy, Cookie, Terms)
+    // -------------------------------------------------------------------------
+    function openLegalModal(tabName) {
+        switchLegalTab(tabName || 'privacy');
+        if (elements.legalModal) elements.legalModal.style.display = 'flex';
+    }
+
+    function switchLegalTab(tabName) {
+        const tabs = [
+            { name: 'privacy', tab: elements.tabLegalPrivacy, content: elements.legalContentPrivacy },
+            { name: 'cookie', tab: elements.tabLegalCookie, content: elements.legalContentCookie },
+            { name: 'terms', tab: elements.tabLegalTerms, content: elements.legalContentTerms }
+        ];
+
+        tabs.forEach(item => {
+            if (item.tab && item.content) {
+                if (item.name === tabName) {
+                    item.tab.classList.add('active');
+                    item.content.classList.add('active');
+                } else {
+                    item.tab.classList.remove('active');
+                    item.content.classList.remove('active');
+                }
+            }
+        });
+    }
+
+    // -------------------------------------------------------------------------
     // Utilities: Toast & Theme
     // -------------------------------------------------------------------------
     let toastTimeout = null;
@@ -1293,4 +1484,5 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize App & UI
     initEvents();
     updateAuthAndProUI();
+    checkCookieConsent();
 });

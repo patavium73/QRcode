@@ -3,15 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Studio — Generatore di Codici QR Moderno & Personalizzato</title>
-    <meta name="description" content="Genera codici QR moderni per Link, credenziali Wi-Fi e profili Social. 100% gratuito, sicuro e privato. Personalizzazione avanzata con logo e stili a soli 5$/anno.">
+    <title>QR Studio — Generatore di Codici QR Moderno, Veloce & Professionale</title>
+    <meta name="description" content="Genera istantaneamente codici QR per Link, credenziali Wi-Fi e profili Social. 100% gratuito e privato. Personalizzazione avanzata con logo a soli 5$/anno.">
     
-    <!-- Google Fonts: Plus Jakarta Sans -->
+    <!-- Google Consent Mode v2 (IAB TCF / GDPR Compliant) -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){ dataLayer.push(arguments); }
+
+        (function() {
+            var raw = localStorage.getItem('qr_cookie_consent_v2');
+            if (raw) {
+                try {
+                    var c = JSON.parse(raw);
+                    gtag('consent', 'default', {
+                        'ad_storage': c.marketing ? 'granted' : 'denied',
+                        'ad_user_data': c.marketing ? 'granted' : 'denied',
+                        'ad_personalization': c.marketing ? 'granted' : 'denied',
+                        'analytics_storage': c.analytics ? 'granted' : 'denied',
+                        'functionality_storage': 'granted',
+                        'security_storage': 'granted'
+                    });
+                    return;
+                } catch(e) {}
+            }
+            // Default: All non-essential denied until explicit user choice
+            gtag('consent', 'default', {
+                'ad_storage': 'denied',
+                'ad_user_data': 'denied',
+                'ad_personalization': 'denied',
+                'analytics_storage': 'denied',
+                'functionality_storage': 'granted',
+                'security_storage': 'granted',
+                'wait_for_update': 500
+            });
+        })();
+    </script>
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- CSS Stylesheet -->
+    <!-- Design System Stylesheet -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -19,9 +53,9 @@
     <!-- Header Navigation -->
     <header class="site-header">
         <div class="container header-inner">
-            <a href="#generatore" class="brand-logo">
-                <div class="brand-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <a href="#generatore" class="brand-logo" aria-label="QR Studio Homepage">
+                <div class="brand-mark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="3" width="7" height="7"></rect>
                         <rect x="14" y="3" width="7" height="7"></rect>
                         <rect x="14" y="14" width="7" height="7"></rect>
@@ -36,25 +70,28 @@
             </a>
 
             <nav>
-                <ul class="nav-menu">
-                    <li><a href="#generatore" class="nav-link">Generatore</a></li>
-                    <li><a href="#funzionalita-pro" class="nav-link">Piano PRO ($5/anno)</a></li>
-                    <li><a href="#supporta" class="nav-link">Donazioni</a></li>
-                    <li><a href="#faq" class="nav-link">FAQ</a></li>
+                <ul class="nav-links">
+                    <li class="nav-item"><a href="#generatore">Generatore</a></li>
+                    <li class="nav-item"><a href="#funzionalita-pro">Piano PRO ($5)</a></li>
+                    <li class="nav-item"><a href="#supporta">Donazioni</a></li>
+                    <li class="nav-item"><a href="#faq">FAQ</a></li>
                 </ul>
             </nav>
 
             <div class="header-actions">
-                <div class="header-user-zone" id="header-user-zone">
+                <!-- User Account Profile / Auth Trigger -->
+                <div id="header-user-zone">
                     <button type="button" class="btn-auth-trigger" id="btn-open-auth">
                         <span>👤</span> Accedi / Registrati
                     </button>
                 </div>
+
                 <button type="button" class="badge-pro-status" id="pro-status-badge">
-                    <span>🔒</span> PRO ($5/anno)
+                    <span>🔒</span> PRO (5$/anno)
                 </button>
+
                 <button type="button" class="btn-icon-toggle" id="theme-toggle" title="Cambia Tema Chiaro/Scuro" aria-label="Cambia Tema">
-                    <svg id="theme-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"></svg>
+                    <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"></svg>
                 </button>
             </div>
         </div>
@@ -63,14 +100,14 @@
     <!-- Hero Section -->
     <section class="hero-section" id="generatore">
         <div class="container">
-            <div class="hero-badge">
-                <span>✨</span> Generatore QR Code Veloce, Moderno & 100% Privato
+            <div class="hero-pill">
+                <span>🛡️</span> Generazione 100% Lato Client • Nessun dato salvato su server
             </div>
             <h1 class="hero-title">
-                Crea Codici QR <span class="gradient-text">Personalizzati</span> in pochi secondi
+                Crea Codici QR ad Alta Precisione in Pochi Secondi
             </h1>
             <p class="hero-subtitle">
-                Inserisci un link, le credenziali del tuo Wi-Fi o il tuo profilo Social e ottieni subito il codice QR pronto da scaricare in alta risoluzione.
+                Inserisci un link, la tua rete Wi-Fi o un profilo social e ottieni il tuo codice QR pronto per il download e la stampa. Passa a PRO a soli 5$/anno per personalizzarlo con il tuo logo.
             </p>
         </div>
     </section>
@@ -79,21 +116,21 @@
     <main class="container">
         <div class="studio-layout">
 
-            <!-- Left Column: Inputs & Customization -->
+            <!-- Left Column: Controls & Styling Cards -->
             <div class="studio-controls">
                 
                 <!-- Card 1: Content Tabs -->
                 <div class="studio-card">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title">1. Scegli il Contenuto</h2>
-                            <p class="card-subtitle">Seleziona cosa deve aprire il tuo codice QR</p>
+                            <h2 class="card-title">1. Contenuto del Codice QR</h2>
+                            <p class="card-subtitle">Cosa desideri codificare nel tuo QR Code</p>
                         </div>
-                        <span class="tag-badge badge-free">Gratuito</span>
+                        <span class="badge-tag tag-free">Incluso</span>
                     </div>
 
-                    <!-- Navigation Tabs -->
-                    <div class="tabs-nav">
+                    <!-- Segmented Tabs -->
+                    <div class="tabs-segmented">
                         <button type="button" class="tab-btn active" data-tab="url">
                             <span>🔗</span> Link / URL
                         </button>
@@ -108,20 +145,20 @@
                         </button>
                     </div>
 
-                    <!-- Tab Pane 1: URL -->
+                    <!-- Pane 1: URL -->
                     <div class="tab-pane active" id="pane-url">
                         <div class="form-group">
                             <label for="input-url" class="form-label">Indirizzo Web o Pagina (URL)</label>
                             <input type="url" id="input-url" class="form-input" placeholder="https://tuosito.com" value="https://google.com">
                         </div>
-                        <p class="card-subtitle">Supporta qualsiasi link: siti web, menù di ristoranti, cataloghi PDF o landing page.</p>
+                        <p class="card-subtitle">Supporta menù di ristoranti, cataloghi PDF, landing page e siti web.</p>
                     </div>
 
-                    <!-- Tab Pane 2: Wi-Fi -->
+                    <!-- Pane 2: Wi-Fi -->
                     <div class="tab-pane" id="pane-wifi">
                         <div class="form-group">
                             <label for="wifi-ssid" class="form-label">Nome della Rete Wi-Fi (SSID)</label>
-                            <input type="text" id="wifi-ssid" class="form-input" placeholder="Es. Casa_WiFi_5G" value="Casa_WiFi_5G">
+                            <input type="text" id="wifi-ssid" class="form-input" placeholder="Es. Ufficio_WiFi" value="Casa_WiFi_5G">
                         </div>
                         <div class="form-group">
                             <label for="wifi-password" class="form-label">Password della Rete</label>
@@ -134,7 +171,7 @@
                             <div class="form-group">
                                 <label for="wifi-encryption" class="form-label">Crittografia</label>
                                 <select id="wifi-encryption" class="form-select">
-                                    <option value="WPA" selected>WPA / WPA2 / WPA3 (Standard)</option>
+                                    <option value="WPA" selected>WPA / WPA2 / WPA3 (Consigliata)</option>
                                     <option value="WEP">WEP (Reti legacy)</option>
                                     <option value="nopass">Nessuna (Rete Aperta)</option>
                                 </select>
@@ -146,10 +183,10 @@
                                 </label>
                             </div>
                         </div>
-                        <p class="card-subtitle">Inquadrando questo QR con lo smartphone, gli ospiti si connetteranno all'istante senza dover digitare la password.</p>
+                        <p class="card-subtitle">Gli ospiti inquadrano il QR con fotocamera iOS o Android e si connettono istantaneamente senza digitare la password.</p>
                     </div>
 
-                    <!-- Tab Pane 3: Social -->
+                    <!-- Pane 3: Social -->
                     <div class="tab-pane" id="pane-social">
                         <div class="form-row">
                             <div class="form-group">
@@ -173,14 +210,14 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="card-subtitle">Puoi inserire solo il nome utente (es. <code>mario_rossi</code>) o il link completo: verrà formattato in automatico.</p>
+                        <p class="card-subtitle">Inserisci il solo nome utente (es. <code>mario_rossi</code>) o il link completo: la formattazione è automatica.</p>
                     </div>
 
-                    <!-- Tab Pane 4: Plain Text -->
+                    <!-- Pane 4: Plain Text -->
                     <div class="tab-pane" id="pane-text">
                         <div class="form-group">
-                            <label for="input-text" class="form-label">Testo Libero o Nota</label>
-                            <textarea id="input-text" class="form-textarea" rows="3" placeholder="Scrivi qui il messaggio che apparirà alla scansione...">Benvenuto in QR Studio! Scansiona per scoprire di più.</textarea>
+                            <label for="input-text" class="form-label">Testo Libero o Recapito</label>
+                            <textarea id="input-text" class="form-textarea" rows="3" placeholder="Scrivi il messaggio o il testo...">Benvenuto in QR Studio! Scansiona per scoprire di più.</textarea>
                         </div>
                     </div>
 
@@ -190,26 +227,26 @@
                 <div class="studio-card">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title">2. Colori Base</h2>
-                            <p class="card-subtitle">Scegli i colori del tuo codice QR</p>
+                            <h2 class="card-title">2. Colori & Correzione Errori</h2>
+                            <p class="card-subtitle">Personalizzazione cromatica standard inclusa gratuitamente</p>
                         </div>
-                        <span class="tag-badge badge-free">Incluso</span>
+                        <span class="badge-tag tag-free">Incluso</span>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="dot-color" class="form-label">Colore Codice QR</label>
+                            <label for="dot-color" class="form-label">Colore Primario QR</label>
                             <div class="color-picker-wrapper">
                                 <input type="color" id="dot-color" class="color-input-circle" value="#0f172a">
                                 <span class="card-subtitle">Scegli colore</span>
                             </div>
                             <div class="color-presets-list">
-                                <button type="button" class="color-preset" style="background: #0f172a;" data-color="#0f172a" title="Nero Carbone"></button>
+                                <button type="button" class="color-preset" style="background: #0f172a;" data-color="#0f172a" title="Nero Ossidiana"></button>
                                 <button type="button" class="color-preset" style="background: #1e3a8a;" data-color="#1e3a8a" title="Deep Navy"></button>
                                 <button type="button" class="color-preset" style="background: #4f46e5;" data-color="#4f46e5" title="Indigo"></button>
-                                <button type="button" class="color-preset" style="background: #047857;" data-color="#047857" title="Emerald"></button>
+                                <button type="button" class="color-preset" style="background: #047857;" data-color="#047857" title="Smeraldo"></button>
                                 <button type="button" class="color-preset" style="background: #be123c;" data-color="#be123c" title="Rubino"></button>
-                                <button type="button" class="color-preset" style="background: #7c2d12;" data-color="#7c2d12" title="Cioccolato"></button>
+                                <button type="button" class="color-preset" style="background: #7c2d12;" data-color="#7c2d12" title="Tabacco"></button>
                             </div>
                         </div>
 
@@ -217,10 +254,10 @@
                             <label for="bg-color" class="form-label">Colore Sfondo</label>
                             <div class="color-picker-wrapper">
                                 <input type="color" id="bg-color" class="color-input-circle" value="#ffffff">
-                                <span class="card-subtitle">Sfondo chiaro consigliato</span>
+                                <span class="card-subtitle">Sfondo ad alto contrasto</span>
                             </div>
-                            <div class="form-group" style="margin-top: 12px;">
-                                <label for="ecc-level" class="form-label">Correzione Errori</label>
+                            <div class="form-group" style="margin-top: 14px;">
+                                <label for="ecc-level" class="form-label">Livello Correzione Errori</label>
                                 <select id="ecc-level" class="form-select">
                                     <option value="1">L - Bassa (7% recovery)</option>
                                     <option value="0">M - Media (15% recovery)</option>
@@ -232,14 +269,14 @@
                     </div>
                 </div>
 
-                <!-- Card 3: PRO Customization ($5/year) -->
-                <div class="studio-card pro-feature-card is-locked" id="card-pro-features" style="border-color: rgba(245, 158, 11, 0.4);">
+                <!-- Card 3: PRO Customization (Strict Gating - Requires Registration & Purchase) -->
+                <div class="studio-card pro-feature-card is-locked" id="card-pro-features" style="border-color: rgba(245, 158, 11, 0.45);">
                     <!-- PRO Lock Overlay for Non-Subscribers -->
                     <div class="pro-locked-overlay" id="pro-locked-overlay">
-                        <div class="lock-icon-box">🔒</div>
-                        <h3 class="lock-title">Funzionalità Riservate agli Abbonati PRO</h3>
+                        <div class="lock-badge-icon">🔒</div>
+                        <h3 class="lock-title">Funzionalità Esclusive Riservate a PRO</h3>
                         <p class="lock-description">
-                            Per inserire il tuo <strong>logo aziendale</strong> al centro, personalizzare gli <strong>stili dei punti</strong>, gli <strong>angoli colorati</strong>, le <strong>sfumature</strong> e le <strong>cornici con invito all'azione</strong>, registrati e attiva l'abbonamento PRO a soli <strong>5$/anno</strong>.
+                            Per inserire il tuo <strong>logo aziendale</strong> al centro, personalizzare gli <strong>stili dei punti</strong>, gli <strong>angoli colorati</strong>, le <strong>sfumature</strong> e le <strong>cornici Call-To-Action</strong>, registrati e attiva l'abbonamento PRO a soli <strong>5$/anno</strong>.
                         </p>
                         <div class="lock-actions-group">
                             <button type="button" class="btn-primary" id="btn-lock-auth">
@@ -251,21 +288,22 @@
                         </div>
                     </div>
 
+                    <!-- Inner Controls (Accessible only when isPro === true) -->
                     <div class="pro-card-content">
                         <div class="card-header">
                             <div>
                                 <h2 class="card-title">
-                                    <span>👑</span> 3. Personalizzazione Esclusiva PRO
+                                    <span>👑</span> 3. Personalizzazione Avanzata PRO
                                 </h2>
                                 <p class="card-subtitle">Inserisci il tuo logo, forme personalizzate, gradienti e cornici con CTA</p>
                             </div>
-                            <span class="tag-badge badge-pro">5$ / Anno</span>
+                            <span class="badge-tag tag-pro">5$ / Anno</span>
                         </div>
 
-                        <!-- PRO Banner -->
+                        <!-- PRO Banner Status -->
                         <div class="pro-card-banner">
                             <div class="pro-card-banner-text">
-                                <strong>Stato Abbonamento:</strong> <span id="pro-banner-status-text">Non attivo. Registrati e abbonati per sbloccare tutte le funzioni.</span>
+                                <strong>Stato Licenza:</strong> <span id="pro-banner-status-text">Non attivo. Registrati e abbonati a 5$/anno per sbloccare.</span>
                             </div>
                             <button type="button" class="btn-primary btn-gold" id="btn-unlock-pro" style="width: auto; padding: 10px 18px; font-size: 0.85rem;">
                                 Abbonati a 5$/anno
@@ -277,7 +315,7 @@
                             <label class="form-label">Inserisci Logo Personalizzato al Centro</label>
                             <div class="input-with-button">
                                 <input type="file" id="logo-file-input" class="form-input" accept="image/png, image/jpeg, image/svg+xml, image/webp" style="padding: 8px;">
-                                <button type="button" class="btn-secondary" id="remove-logo-btn" style="display: none; width: auto; color: #ef4444;">Rimuovi</button>
+                                <button type="button" class="btn-secondary" id="remove-logo-btn" style="display: none; width: auto; color: var(--accent-rose);">Rimuovi</button>
                             </div>
                             <span class="card-subtitle">Oppure seleziona un'icona tematica rapida:</span>
                             <div class="preset-logos-grid">
@@ -400,7 +438,7 @@
                             <div class="form-group" style="display: flex; align-items: center; padding-top: 14px;">
                                 <label class="form-checkbox-label">
                                     <input type="checkbox" id="transparent-bg">
-                                    <span>Sfondo Trasparente (Ottimo per designer e volantini)</span>
+                                    <span>Sfondo Trasparente (Ottimo per grafici, packaging e volantini)</span>
                                 </label>
                             </div>
                         </div>
@@ -427,24 +465,22 @@
             </div>
 
             <!-- Right Column: Sticky Live Preview & Download Actions -->
-            <div class="preview-sticky-container">
+            <div class="preview-sticky-deck">
                 <div class="preview-card">
-                    <div class="card-header" style="margin-bottom: 14px;">
+                    <div class="card-header" style="margin-bottom: 12px;">
                         <span class="card-title" style="font-size: 1.1rem;">Anteprima Live</span>
-                        <span class="tag-badge badge-free" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
-                            100% Scansionabile
-                        </span>
+                        <span class="badge-tag tag-free">100% Scansionabile</span>
                     </div>
 
-                    <!-- Canvas Holder -->
-                    <div class="qr-canvas-holder">
+                    <!-- Live QR Canvas Pedestal -->
+                    <div class="qr-pedestal">
                         <canvas id="qr-canvas"></canvas>
                     </div>
 
-                    <!-- Scanner Inspector Preview -->
-                    <div class="scan-inspector">
-                        <div class="scan-inspector-header">
-                            <span class="scan-inspector-label">Cosa leggerà lo smartphone:</span>
+                    <!-- Scanner Inspector HUD -->
+                    <div class="scan-hud">
+                        <div class="scan-hud-header">
+                            <span class="scan-hud-label">Lettura Fotocamera:</span>
                             <span class="scan-type-badge" id="scan-type-badge">URL</span>
                         </div>
                         <div class="scan-decoded-text" id="scan-decoded-text">https://google.com</div>
@@ -455,14 +491,14 @@
                         <label for="download-resolution" class="form-label">Risoluzione di Download (PNG)</label>
                         <select id="download-resolution" class="form-select">
                             <option value="500">Standard Web (500x500 px)</option>
-                            <option value="1000" selected>HD per Social & Stampa (1000x1000 px)</option>
+                            <option value="1000" selected>HD per Social & Web (1000x1000 px)</option>
                             <option value="2000">🔒 Ultra-HD (2000x2000 px - Richiede PRO)</option>
-                            <option value="4000">🔒 Stampa 4K (4000x4000 px - Richiede PRO)</option>
+                            <option value="4000">🔒 Stampa Tipografica 4K (4000x4000 px - Richiede PRO)</option>
                         </select>
                     </div>
 
                     <button type="button" class="btn-primary" id="btn-download-png">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="7 10 12 15 17 10"></polyline>
                             <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -471,7 +507,7 @@
                     </button>
 
                     <div class="btn-group-row">
-                        <button type="button" class="btn-secondary" id="btn-download-svg" title="Scarica file vettoriale infinito (Richiede PRO)">
+                        <button type="button" class="btn-secondary" id="btn-download-svg" title="Scarica file vettoriale (Solo PRO)">
                             <span>📐</span> SVG Vettoriale <span style="font-size: 0.72rem; color: var(--accent-gold); font-weight: 700;">🔒 PRO</span>
                         </button>
                         <button type="button" class="btn-secondary" id="btn-copy-clipboard" title="Copia negli appunti">
@@ -489,13 +525,13 @@
 
         <!-- Section: Voluntary Donations (Same page, flexible amount) -->
         <section class="donation-section" id="supporta">
-            <div class="donation-box">
-                <div class="donation-badge">
-                    <span>☕</span> Supporta il Creatore
+            <div class="donation-card">
+                <div class="donation-pill">
+                    <span>☕</span> Donazione Libera
                 </div>
-                <h2 class="donation-title">Offrici un Caffè se ti è stato utile</h2>
+                <h2 class="donation-title">Offrici un Caffè se il Servizio ti è Utile</h2>
                 <p class="donation-desc">
-                    Questo generatore è e rimarrà sempre <strong>completamente gratuito</strong> per tutti. Nessun tracciamento invasivo, nessuna registrazione obbligatoria. Se ti ha fatto risparmiare tempo, una donazione libera anche di 1$ aiuta a coprire i costi dei server e lo sviluppo di nuove funzioni!
+                    Questo strumento è e rimarrà <strong>gratuito e senza pubblicità invasive</strong> per tutti. Se ti ha fatto risparmiare tempo, una donazione libera di qualsiasi importo aiuta a coprire i costi dei server e lo sviluppo!
                 </p>
 
                 <!-- Quick Presets -->
@@ -511,7 +547,7 @@
                 <div class="custom-donation-wrapper">
                     <div class="input-prefix-wrapper">
                         <span class="input-prefix">$</span>
-                        <input type="number" id="custom-donation-amount" class="form-input" placeholder="Altro importo a scelta" min="1" step="0.5">
+                        <input type="number" id="custom-donation-amount" class="form-input" placeholder="Importo a scelta" min="1" step="0.5">
                     </div>
                 </div>
 
@@ -535,36 +571,36 @@
         </section>
 
         <!-- Section: PRO Subscription ($5/year) -->
-        <section class="pro-pricing-section" id="funzionalita-pro">
-            <div class="pricing-header">
-                <div class="hero-badge" style="background: rgba(245, 158, 11, 0.12); color: var(--accent-gold); border-color: rgba(245, 158, 11, 0.25);">
+        <section class="pricing-section" id="funzionalita-pro">
+            <div class="section-headline">
+                <div class="hero-pill" style="background: rgba(245, 158, 11, 0.12); color: var(--accent-gold); border-color: rgba(245, 158, 11, 0.25);">
                     <span>👑</span> Solo 5 Dollari all'Anno (~0,42$ al mese)
                 </div>
-                <h2 class="pricing-title">Porta i tuoi Codici QR al Livello Professionale</h2>
+                <h2 class="section-title">Codici QR al Livello Professionale</h2>
                 <p class="hero-subtitle">
-                    Perfetto per ristoranti, negozi, professionisti, agenzie e influencer che desiderano brandizzare i propri codici con il proprio logo e stile grafico distintivo.
+                    Ideale per attività, negozi, ristoranti, grafici e liberi professionisti che vogliono brandizzare i propri codici con il proprio logo e stile grafico distintivo.
                 </p>
             </div>
 
             <div class="pricing-grid">
                 <!-- Free Plan -->
-                <div class="pricing-card">
-                    <h3 class="plan-name">Piano Base</h3>
-                    <div class="plan-price">0$ <span>/ per sempre</span></div>
-                    <p class="card-subtitle">Tutte le funzioni fondamentali per uso quotidiano.</p>
+                <div class="pricing-plan-card">
+                    <h3 class="plan-name">Piano Base Gratuito</h3>
+                    <div class="plan-price-block">0$ <span>/ per sempre</span></div>
+                    <p class="card-subtitle">Tutte le funzioni essenziali senza scadenza.</p>
                     
-                    <ul class="plan-features">
-                        <li class="plan-feature-item active">
+                    <ul class="plan-features-list">
+                        <li class="plan-feature-item feature-active">
                             <svg viewBox="0 0 20 20" fill="#10b981"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                            Generazione codici QR per Link, Wi-Fi e Social illimitati
+                            Generazione QR Code per Link, Wi-Fi e Social illimitati
                         </li>
-                        <li class="plan-feature-item active">
+                        <li class="plan-feature-item feature-active">
                             <svg viewBox="0 0 20 20" fill="#10b981"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                            Scaricamento in risoluzione Standard (PNG)
+                            Download in formato PNG ad alta definizione (fino a 1000px)
                         </li>
-                        <li class="plan-feature-item active">
+                        <li class="plan-feature-item feature-active">
                             <svg viewBox="0 0 20 20" fill="#10b981"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                            Scelta colore primario e colore di sfondo
+                            Selezione colore primario e colore di sfondo
                         </li>
                         <li class="plan-feature-item">
                             <svg viewBox="0 0 20 20" fill="#64748b"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
@@ -572,7 +608,7 @@
                         </li>
                         <li class="plan-feature-item">
                             <svg viewBox="0 0 20 20" fill="#64748b"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                            Forme dei punti fisse quadrate
+                            Stile dei punti fisso quadrato
                         </li>
                     </ul>
 
@@ -582,40 +618,40 @@
                 </div>
 
                 <!-- PRO Plan ($5/year) -->
-                <div class="pricing-card featured">
-                    <div class="featured-ribbon">Più Popolare • Solo 5$/anno</div>
+                <div class="pricing-plan-card plan-featured">
+                    <div class="plan-ribbon">Solo 5$/anno</div>
                     <h3 class="plan-name">Piano PRO 👑</h3>
-                    <div class="plan-price">5$ <span>/ all'anno</span></div>
-                    <p class="card-subtitle">Personalizzazione grafica completa e branding per 365 giorni.</p>
+                    <div class="plan-price-block">5$ <span>/ all'anno</span></div>
+                    <p class="card-subtitle">Personalizzazione grafica completa per 365 giorni.</p>
 
-                    <ul class="plan-features">
-                        <li class="plan-feature-item active">
+                    <ul class="plan-features-list">
+                        <li class="plan-feature-item feature-active">
                             <svg viewBox="0 0 20 20" fill="#f59e0b"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                            <strong>Inserimento del tuo Logo o Marchio</strong> al centro con protezione scanner
+                            <strong>Logo Aziendale al Centro</strong> con protezione contrasto e recovery H (30%)
                         </li>
-                        <li class="plan-feature-item active">
+                        <li class="plan-feature-item feature-active">
                             <svg viewBox="0 0 20 20" fill="#f59e0b"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                            <strong>Stili dei punti esclusivi:</strong> arrotondati, dots circolare, elegante
+                            <strong>Stili dei Punti esclusivi:</strong> arrotondati, dots circolare, elegante
                         </li>
-                        <li class="plan-feature-item active">
+                        <li class="plan-feature-item feature-active">
                             <svg viewBox="0 0 20 20" fill="#f59e0b"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                            <strong>Angoli ed occhi personalizzati</strong> con colore indipendente
+                            <strong>Angoli ed Occhi personalizzati</strong> con colore indipendente
                         </li>
-                        <li class="plan-feature-item active">
+                        <li class="plan-feature-item feature-active">
                             <svg viewBox="0 0 20 20" fill="#f59e0b"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                            <strong>Sfumature e Gradienti</strong> lineari o radiali ad alto impatto visivo
+                            <strong>Sfumature e Gradienti</strong> lineari a 45° o radiali
                         </li>
-                        <li class="plan-feature-item active">
+                        <li class="plan-feature-item feature-active">
                             <svg viewBox="0 0 20 20" fill="#f59e0b"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                            <strong>Sfondo Trasparente</strong> ideale per mockup, etichette e grafiche
+                            <strong>Sfondo Trasparente</strong> per mockup, flyer e cartellonistica
                         </li>
-                        <li class="plan-feature-item active">
+                        <li class="plan-feature-item feature-active">
                             <svg viewBox="0 0 20 20" fill="#f59e0b"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
                             <strong>Cornice con Call To Action</strong> (SCAN ME, CONNETTITI, SEGUICI)
                         </li>
-                        <li class="plan-feature-item active">
+                        <li class="plan-feature-item feature-active">
                             <svg viewBox="0 0 20 20" fill="#f59e0b"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                            <strong>Esportazione Vettoriale SVG & Stampa 4K</strong> (fino a 4000x4000 px)
+                            <strong>Download SVG Vettoriale & Risoluzione 4K</strong> (fino a 4000x4000 px)
                         </li>
                     </ul>
 
@@ -628,37 +664,37 @@
 
         <!-- Section: FAQ & Scanner Advice -->
         <section class="faq-section" id="faq">
-            <div class="pricing-header">
-                <h2 class="pricing-title">Domande Frequenti & Consigli di Scansione</h2>
-                <p class="hero-subtitle">Tutto ciò che serve per stampare e utilizzare codici QR sempre affidabili.</p>
+            <div class="section-headline">
+                <h2 class="section-title">Domande Frequenti & Consigli di Scansione</h2>
+                <p class="hero-subtitle">Tutto ciò che serve sapere per stampare codici QR sempre affidabili.</p>
             </div>
 
             <div class="faq-grid">
                 <div class="faq-card">
                     <h3 class="faq-question">I codici QR generati hanno una data di scadenza?</h3>
                     <p class="faq-answer">
-                        No! I codici QR generati sono <strong>statici e permanenti</strong>. I dati (link, Wi-Fi o profilo social) sono codificati direttamente all'interno della matrice grafica, quindi continueranno a funzionare per sempre senza alcuna scadenza o limite di scansioni.
+                        No! I codici QR generati sono <strong>statici e permanenti</strong>. I dati sono codificati direttamente all'interno della matrice grafica: funzioneranno per sempre senza alcuna scadenza o limite di scansioni.
                     </p>
                 </div>
 
                 <div class="faq-card">
                     <h3 class="faq-question">Come funziona la connessione automatica al Wi-Fi?</h3>
                     <p class="faq-answer">
-                        Il generatore formatta i parametri di rete secondo lo standard internazionale <code>WIFI:S:...;T:...;P:...;;</code>. Aprendo la fotocamera su iPhone (iOS) o Android, comparirà direttamente il banner <em>"Vuoi accedere alla rete Wi-Fi?"</em> con connessione istantanea in 1 tocco.
+                        Il generatore formatta i parametri di rete secondo lo standard internazionale <code>WIFI:S:...;T:...;P:...;;</code>. Aprendo la fotocamera su iPhone o Android, compare direttamente il banner di sistema per connettersi in 1 tocco.
                     </p>
                 </div>
 
                 <div class="faq-card">
-                    <h3 class="faq-question">Il codice QR rimane scansionabile anche con il mio logo al centro?</h3>
+                    <h3 class="faq-question">Il codice QR rimane scansionabile anche con il logo al centro?</h3>
                     <p class="faq-answer">
-                        Sì, garantito al 100%! Quando attivi un logo, il sistema imposta automaticamente il livello di correzione errore <strong>H (High - 30%)</strong>, che permette agli scanner di recuperare fino a un terzo dell'immagine coperta dal logo senza alcuna perdita di informazione.
+                        Sì, garantito al 100%! Quando attivi un logo, il sistema imposta automaticamente il livello di correzione errore <strong>H (High - 30%)</strong>, che permette agli scanner di recuperare fino a un terzo dell'immagine coperta dal logo.
                     </p>
                 </div>
 
                 <div class="faq-card">
                     <h3 class="faq-question">I miei dati o la password Wi-Fi vengono salvati sui vostri server?</h3>
                     <p class="faq-answer">
-                        Assolutamente no! L'intera elaborazione e la creazione del codice QR avvengono <strong>esclusivamente all'interno del tuo browser (client-side)</strong>. Nessun dato, link o password lascia mai il tuo dispositivo, garantendo privacy totale e sicurezza certificata.
+                        Assolutamente no! L'intera elaborazione e la creazione del codice QR avvengono <strong>esclusivamente all'interno del tuo browser (client-side)</strong>. Nessun dato, link o password lascia mai il tuo dispositivo.
                     </p>
                 </div>
             </div>
@@ -672,7 +708,7 @@
             <button type="button" class="modal-close" id="close-auth-modal">&times;</button>
             <div style="text-align: center; margin-bottom: 20px;">
                 <div style="font-size: 2.2rem; margin-bottom: 6px;">🔐</div>
-                <h3 style="font-size: 1.4rem; font-weight: 800;" id="auth-modal-title">Account QR Studio</h3>
+                <h3 style="font-size: 1.35rem; font-weight: 800;" id="auth-modal-title">Account QR Studio</h3>
                 <p class="card-subtitle">Accedi o registrati per gestire le tue creazioni e l'abbonamento PRO</p>
             </div>
 
@@ -728,19 +764,19 @@
             <button type="button" class="modal-close" id="close-donation-modal">&times;</button>
             <div style="text-align: center; margin-bottom: 20px;">
                 <div style="font-size: 2.5rem; margin-bottom: 8px;">💖</div>
-                <h3 style="font-size: 1.4rem; font-weight: 800;">Conferma Donazione Volontaria</h3>
+                <h3 style="font-size: 1.35rem; font-weight: 800;">Conferma Donazione Volontaria</h3>
                 <p class="card-subtitle">Grazie per voler supportare lo sviluppo continuo di QR Studio!</p>
             </div>
 
-            <div style="background: var(--bg-input); border-radius: var(--radius-md); padding: 18px; margin-bottom: 24px; text-align: center;">
-                <div style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Importo Scelto</div>
-                <div style="font-size: 2.2rem; font-weight: 800; color: #ef4444;" id="modal-donation-amount">5.00$</div>
-                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">
+            <div style="background: var(--surface-input); border-radius: var(--radius-md); padding: 18px; margin-bottom: 24px; text-align: center;">
+                <div style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Importo Scelto</div>
+                <div style="font-size: 2.2rem; font-weight: 800; color: var(--accent-rose);" id="modal-donation-amount">5.00$</div>
+                <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px;">
                     Metodo: <strong id="modal-donation-method" style="color: var(--text-primary);">STRIPE</strong> • Donazione una tantum non obbligatoria
                 </div>
             </div>
 
-            <button type="button" class="btn-primary" id="btn-confirm-donation-action" style="background: #ef4444; box-shadow: 0 0 25px rgba(239, 68, 68, 0.4);">
+            <button type="button" class="btn-primary" id="btn-confirm-donation-action" style="background: var(--accent-rose);">
                 Completa Donazione Sicura
             </button>
             <p style="font-size: 0.78rem; color: var(--text-muted); text-align: center; margin-top: 14px;">
@@ -755,23 +791,23 @@
             <button type="button" class="modal-close" id="close-pro-modal">&times;</button>
             <div style="text-align: center; margin-bottom: 20px;">
                 <div style="font-size: 2.5rem; margin-bottom: 8px;">👑</div>
-                <h3 style="font-size: 1.4rem; font-weight: 800;">Abbonamento QR Studio PRO</h3>
+                <h3 style="font-size: 1.35rem; font-weight: 800;">Abbonamento QR Studio PRO</h3>
                 <p class="card-subtitle">Sblocca il logo, tutti gli stili grafici, vettoriali SVG e 4K per 1 anno intero.</p>
             </div>
 
-            <div style="background: var(--bg-input); border-radius: var(--radius-md); padding: 20px; margin-bottom: 24px; text-align: center; border: 1px solid rgba(245, 158, 11, 0.3);">
-                <div style="font-size: 0.85rem; color: var(--accent-gold); text-transform: uppercase; font-weight: 700;">Canone Annuale</div>
-                <div style="font-size: 2.5rem; font-weight: 800; color: var(--accent-gold);">5.00$ <span style="font-size: 1rem; color: var(--text-secondary); font-weight: 500;">/ anno</span></div>
-                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 6px;">
+            <div style="background: var(--surface-input); border-radius: var(--radius-md); padding: 20px; margin-bottom: 20px; text-align: center; border: 1px solid rgba(245, 158, 11, 0.3);">
+                <div style="font-size: 0.82rem; color: var(--accent-gold); text-transform: uppercase; font-weight: 700;">Canone Annuale</div>
+                <div style="font-size: 2.4rem; font-weight: 800; color: var(--accent-gold);">5.00$ <span style="font-size: 0.95rem; color: var(--text-secondary); font-weight: 500;">/ anno</span></div>
+                <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 6px;">
                     Accesso completo a logo, stili, gradienti, cornici e download vettoriale SVG/4K.
                 </div>
                 <div id="pro-modal-user-info" style="font-size: 0.85rem; color: var(--text-primary); margin-top: 10px; font-weight: 600; display: none;">
-                    Account collegato: <span id="pro-modal-user-email" style="color: var(--accent-indigo);"></span>
+                    Account collegato: <span id="pro-modal-user-email" style="color: var(--accent-primary);"></span>
                 </div>
             </div>
 
             <!-- Unauthenticated Warning -->
-            <div id="pro-modal-unauth-warning" style="display: none; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); padding: 14px; margin-bottom: 20px; font-size: 0.88rem; color: #ef4444; text-align: center;">
+            <div id="pro-modal-unauth-warning" style="display: none; background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: var(--radius-md); padding: 14px; margin-bottom: 20px; font-size: 0.86rem; color: var(--accent-rose); text-align: center;">
                 ⚠️ <strong>Attenzione:</strong> Per associare l'abbonamento PRO devi prima effettuare l'accesso o registrarti.
                 <button type="button" class="btn-primary" id="btn-pro-switch-to-auth" style="margin-top: 10px; padding: 10px 16px; font-size: 0.85rem;">
                     Accedi o Registrati Ora
@@ -798,6 +834,181 @@
         </div>
     </div>
 
+    <!-- Modal: Complete Legal Pages (Privacy Policy, Cookie Policy, Termini e Condizioni) -->
+    <div class="modal-overlay" id="legal-modal">
+        <div class="modal-card modal-large">
+            <button type="button" class="modal-close" id="close-legal-modal">&times;</button>
+            
+            <div class="legal-tabs-nav">
+                <button type="button" class="legal-tab-btn active" data-legal="privacy" id="tab-legal-privacy">Privacy Policy</button>
+                <button type="button" class="legal-tab-btn" data-legal="cookie" id="tab-legal-cookie">Cookie Policy</button>
+                <button type="button" class="legal-tab-btn" data-legal="terms" id="tab-legal-terms">Termini di Servizio</button>
+            </div>
+
+            <!-- Privacy Policy Tab Content -->
+            <div class="legal-content-body" id="legal-content-privacy">
+                <h3>Informativa sul Trattamento dei Dati Personali (GDPR UE 2016/679)</h3>
+                <p><strong>Ultimo aggiornamento:</strong> 28 Novembre 2026</p>
+                <p>La presente Privacy Policy descrive le modalità di gestione del sito web QR Studio con riferimento al trattamento dei dati personali degli utenti che lo consultano, in conformità al Regolamento Generale sulla Protezione dei Dati (Regolamento UE 2016/679, "GDPR").</p>
+
+                <h4>1. Titolare del Trattamento</h4>
+                <p>Il Titolare del trattamento è <strong>QR Studio</strong> (email di contatto: <code>privacy@qrstudio.local</code>).</p>
+
+                <h4>2. Principio di Elaborazione Lato Client (Zero Data Storage)</h4>
+                <p>QR Studio è progettato secondo i principi di <em>Privacy by Design</em> e <em>Privacy by Default</em>. La generazione di tutti i codici QR (inclusi Link URL, credenziali di rete Wi-Fi con password, profili social e testi liberi) avviene <strong>esclusivamente all'interno del browser dell'utente (lato client)</strong> tramite script JavaScript in esecuzione locale. Nessuna informazione immessa nei moduli di generazione viene trasmessa, archiviata o elaborata su server remoti.</p>
+
+                <h4>3. Dati Trattati per l'Account e l'Abbonamento PRO</h4>
+                <p>Per la creazione dell'account e la fruizione dei servizi PRO (5$/anno), sono raccolti unicamente:</p>
+                <ul>
+                    <li>Nome o pseudonimo dell'utente;</li>
+                    <li>Indirizzo email;</li>
+                    <li>Stato dell'abbonamento e data di scadenza della licenza.</li>
+                </ul>
+                <p>I pagamenti avvengono tramite piattaforme terze certificate PCI-DSS (es. Stripe); QR Studio non memorizza né ha accesso ai dati completi di carte di credito o coordinate bancarie.</p>
+
+                <h4>4. Diritti dell'Interessato (Artt. 15-22 GDPR)</h4>
+                <p>Gli utenti hanno il diritto in qualunque momento di ottenere la conferma dell'esistenza dei medesimi dati, conoscerne il contenuto, verificarne l'esattezza o chiederne l'integrazione, la cancellazione o la limitazione inviando una comunicazione al Titolare.</p>
+            </div>
+
+            <!-- Cookie Policy Tab Content -->
+            <div class="legal-content-body" id="legal-content-cookie" style="display: none;">
+                <h3>Informativa Estesa sui Cookie (Cookie Policy)</h3>
+                <p><strong>Conforme alle Linee Guida Cookie del Garante Privacy e a Google Consent Mode v2</strong></p>
+                <p>I cookie sono brevi frammenti di testo che i siti web visitati inviano al browser dell'utente, dove vengono memorizzati per essere poi ritrasmessi agli stessi siti alla successiva visita.</p>
+
+                <h4>Tipologie di Cookie Utilizzati</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome Cookie / Storage</th>
+                            <th>Fornitore</th>
+                            <th>Finalità</th>
+                            <th>Durata</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>qr_cookie_consent_v2</code></td>
+                            <td>QR Studio (Locale)</td>
+                            <td>Memorizza le scelte di consenso cookie dell'utente (Google Consent Mode v2)</td>
+                            <td>12 mesi</td>
+                        </tr>
+                        <tr>
+                            <td><code>qr_theme</code></td>
+                            <td>QR Studio (Locale)</td>
+                            <td>Memorizza la preferenza del tema visivo (Chiaro / Scuro)</td>
+                            <td>Persistente</td>
+                        </tr>
+                        <tr>
+                            <td><code>qr_user_session</code></td>
+                            <td>QR Studio (Locale)</td>
+                            <td>Mantiene la sessione dell'utente autenticato e lo stato PRO</td>
+                            <td>Sessione / Locale</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Gestione del Consenso e Google Consent Mode v2</h4>
+                <p>Questo sito implementa <strong>Google Consent Mode v2</strong>. Nessun cookie o identificatore analitico o di marketing viene attivato senza il preventivo consenso esplicito dell'utente. Puoi modificare le tue preferenze in qualsiasi momento cliccando sul badge <em>"Preferenze Cookie"</em> posizionato in basso a sinistra su ogni pagina.</p>
+            </div>
+
+            <!-- Terms of Service Tab Content -->
+            <div class="legal-content-body" id="legal-content-terms" style="display: none;">
+                <h3>Termini e Condizioni Generali di Servizio</h3>
+                <p><strong>Ultimo aggiornamento:</strong> 28 Novembre 2026</p>
+
+                <h4>1. Oggetto del Servizio</h4>
+                <p>QR Studio fornisce un'applicazione web per la generazione grafica, personalizzazione ed esportazione di codici QR in vari formati digitali (PNG, SVG). Le funzionalità base sono fornite a titolo gratuito.</p>
+
+                <h4>2. Piano PRO a 5$/Anno</h4>
+                <p>L'abbonamento PRO consente l'accesso a funzionalità grafiche avanzate (inserimento loghi, forme dei punti, angoli personalizzati, gradienti, cornici con Call-To-Action ed esportazioni ad altissima risoluzione). L'abbonamento ha durata di 365 giorni dalla data di acquisto.</p>
+
+                <h4>3. Diritto di Recesso (Direttiva UE Consumatori)</h4>
+                <p>Ai sensi del D.Lgs. 206/2005 (Codice del Consumo), l'utente consumatore ha diritto di recedere dall'acquisto entro 14 giorni dalla data di sottoscrizione dell'abbonamento PRO con rimborso integrale, inviando una semplice richiesta al supporto.</p>
+
+                <h4>4. Donazioni Volontarie</h4>
+                <p>Eventuali donazioni inviate tramite l'apposito modulo sono libere, spontanee e non obbligatorie, finalizzate al mero sostegno delle spese di hosting e sviluppo continuo, senza alcuna controprestazione commerciale correlata.</p>
+
+                <h4>5. Uso Lecito e Divieti</h4>
+                <p>È severamente vietato utilizzare QR Studio per codificare link a siti malevoli, malware, phishing, attività illegali o lesive dei diritti di terzi. QR Studio declina ogni responsabilità per l'uso improprio dei codici generati.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Cookie Consent Banner (Google Consent Mode v2 & GDPR) -->
+    <div class="cookie-banner-dock" id="cookie-banner">
+        <h3 class="cookie-banner-title">
+            <span>🍪</span> Consenso Cookie & Privacy
+        </h3>
+        <p class="cookie-banner-text">
+            Utilizziamo cookie tecnici per il funzionamento del sito e, con il tuo consenso, strumenti di misurazione conformi a <strong>Google Consent Mode v2</strong>. Puoi accettare tutti i cookie, rifiutare quelli non necessari o personalizzare le tue preferenze. Consulta la nostra <a href="#" id="link-cookie-policy-banner">Cookie Policy</a>.
+        </p>
+        <div class="cookie-banner-actions">
+            <button type="button" class="btn-primary" id="btn-cookie-accept-all">Accetta Tutti</button>
+            <button type="button" class="btn-secondary" id="btn-cookie-reject-all">Rifiuta Non Necessari</button>
+            <button type="button" class="btn-secondary" id="btn-cookie-preferences">Personalizza</button>
+        </div>
+    </div>
+
+    <!-- Modal: Granular Cookie Preferences -->
+    <div class="modal-overlay" id="cookie-preferences-modal">
+        <div class="modal-card">
+            <button type="button" class="modal-close" id="close-cookie-pref-modal">&times;</button>
+            <div style="margin-bottom: 20px;">
+                <h3 style="font-size: 1.35rem; font-weight: 800;">Preferenze di Tracciamento & Cookie</h3>
+                <p class="card-subtitle">Personalizza le categorie di cookie che desideri autorizzare (Google Consent Mode v2)</p>
+            </div>
+
+            <!-- Category 1: Technical & Necessary (Always active) -->
+            <div class="cookie-category-card">
+                <div class="cookie-category-header">
+                    <span class="cookie-category-name">Cookie Tecnici & Funzionali</span>
+                    <span class="badge-tag tag-free">Sempre Attivi</span>
+                </div>
+                <p class="cookie-category-desc">
+                    Essenziali per navigare sul sito, salvare le preferenze del tema (chiaro/scuro), memorizzare la sessione utente e le tue scelte di privacy. Non possono essere disattivati.
+                </p>
+            </div>
+
+            <!-- Category 2: Analytics (Optional) -->
+            <div class="cookie-category-card">
+                <div class="cookie-category-header">
+                    <span class="cookie-category-name">Cookie Analitici & Misurazione</span>
+                    <label class="form-checkbox-label">
+                        <input type="checkbox" id="cookie-opt-analytics">
+                        <span style="font-weight: 700; color: var(--text-primary);">Abilita</span>
+                    </label>
+                </div>
+                <p class="cookie-category-desc">
+                    Consentono di raccogliere statistiche anonimizzate sul traffico e sull'utilizzo delle funzioni per aiutarci a migliorare l'esperienza utente.
+                </p>
+            </div>
+
+            <!-- Category 3: Marketing & Ads (Optional) -->
+            <div class="cookie-category-card">
+                <div class="cookie-category-header">
+                    <span class="cookie-category-name">Cookie di Marketing & Profilazione</span>
+                    <label class="form-checkbox-label">
+                        <input type="checkbox" id="cookie-opt-marketing">
+                        <span style="font-weight: 700; color: var(--text-primary);">Abilita</span>
+                    </label>
+                </div>
+                <p class="cookie-category-desc">
+                    Utilizzati per misurare l'efficacia delle campagne pubblicitarie o mostrare annunci personalizzati su piattaforme esterne.
+                </p>
+            </div>
+
+            <button type="button" class="btn-primary" id="btn-save-cookie-preferences" style="margin-top: 14px;">
+                Salva Preferenze Selezionate
+            </button>
+        </div>
+    </div>
+
+    <!-- Persistent Floating Cookie Settings Trigger (Bottom-Left) -->
+    <button type="button" class="cookie-floating-trigger" id="cookie-floating-trigger" title="Modifica preferenze cookie (GDPR)">
+        <span>🍪</span> Preferenze Cookie
+    </button>
+
     <!-- Toast Notification -->
     <div class="toast-notification" id="toast-notification">
         <span id="toast-message">Notifica</span>
@@ -806,12 +1017,15 @@
     <!-- Footer -->
     <footer class="site-footer">
         <div class="container">
-            <div class="footer-links">
+            <nav class="footer-nav">
                 <a href="#generatore">Generatore</a>
                 <a href="#funzionalita-pro">Piano PRO ($5/anno)</a>
                 <a href="#supporta">Supporta il Progetto</a>
                 <a href="#faq">FAQ</a>
-            </div>
+                <button type="button" id="btn-footer-privacy">Privacy Policy</button>
+                <button type="button" id="btn-footer-cookie">Cookie Policy</button>
+                <button type="button" id="btn-footer-terms">Termini di Servizio</button>
+            </nav>
             <p>© 2026 QR Studio. Tutti i diritti riservati. Generazione codici QR 100% lato client in totale privacy.</p>
         </div>
     </footer>
