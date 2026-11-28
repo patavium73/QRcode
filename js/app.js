@@ -200,6 +200,11 @@ document.addEventListener('DOMContentLoaded', function() {
         promoCodeInput: document.getElementById('promo-code-input'),
         applyPromoBtn: document.getElementById('btn-apply-promo'),
 
+        // Additional Auth Controls (Google & Password Reset)
+        btnGoogleAuth: document.getElementById('btn-google-auth'),
+        btnGoogleAuthReg: document.getElementById('btn-google-auth-reg'),
+        linkForgotPassword: document.getElementById('link-forgot-password'),
+
         // Cookie Banner & Consent
         cookieBanner: document.getElementById('cookie-banner'),
         btnCookieAcceptAll: document.getElementById('btn-cookie-accept-all'),
@@ -632,6 +637,38 @@ document.addEventListener('DOMContentLoaded', function() {
         if (elements.proModal) elements.proModal.style.display = 'none';
         updateAuthAndProUI();
         showToast(`👑 Abbonamento PRO attivato per 1 anno! Benvenuto nella versione professionale.`);
+    }
+
+    function handleProPurchaseCheckout() {
+        if (!state.user) {
+            if (elements.proModal) elements.proModal.style.display = 'none';
+            openAuthModal('register');
+            showToast('⚠️ Registrati o accedi prima per associare il tuo abbonamento PRO.');
+            return;
+        }
+
+        const config = window.QR_CONFIG?.payments;
+        const mode = config?.mode || 'payment_links';
+
+        if (mode === 'payment_links' && config?.stripe?.proPaymentLinkUrl) {
+            let checkoutUrl = config.stripe.proPaymentLinkUrl;
+            const hasQuery = checkoutUrl.includes('?');
+            const params = new URLSearchParams();
+            if (state.user.email) params.append('prefilled_email', state.user.email);
+            if (state.user.id) params.append('client_reference_id', state.user.id);
+            const queryStr = params.toString();
+            if (queryStr) {
+                checkoutUrl += (hasQuery ? '&' : '?') + queryStr;
+            }
+
+            if (elements.proModal) elements.proModal.style.display = 'none';
+            showToast('💳 Apertura checkout sicuro di Stripe (5$/anno)...');
+            setTimeout(() => {
+                window.open(checkoutUrl, '_blank');
+            }, 600);
+        } else {
+            activateProPlanForUser();
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -1082,7 +1119,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
         if (elements.confirmProPurchaseBtn) {
-            elements.confirmProPurchaseBtn.addEventListener('click', activateProPlanForUser);
+            elements.confirmProPurchaseBtn.addEventListener('click', handleProPurchaseCheckout);
         }
         if (elements.applyPromoBtn) {
             elements.applyPromoBtn.addEventListener('click', () => {
@@ -1091,6 +1128,25 @@ document.addEventListener('DOMContentLoaded', function() {
                     activateProPlanForUser();
                 } else {
                     showToast('Codice coupon non valido. Prova "PRO2026" per testare.');
+                }
+            });
+        }
+
+        // Google Sign-In & Password Reset
+        if (elements.btnGoogleAuth) {
+            elements.btnGoogleAuth.addEventListener('click', handleGoogleAuth);
+        }
+        if (elements.btnGoogleAuthReg) {
+            elements.btnGoogleAuthReg.addEventListener('click', handleGoogleAuth);
+        }
+        if (elements.linkForgotPassword) {
+            elements.linkForgotPassword.addEventListener('click', (e) => {
+                e.preventDefault();
+                const email = (elements.loginEmail ? elements.loginEmail.value : '').trim();
+                if (email) {
+                    showToast(`📧 Se l'account ${email} esiste, riceverai a breve un'email per reimpostare la password.`);
+                } else {
+                    showToast('📧 Inserisci prima il tuo indirizzo email nel campo.');
                 }
             });
         }
@@ -1342,12 +1398,95 @@ document.addEventListener('DOMContentLoaded', function() {
         if (elements.donationModal) elements.donationModal.style.display = 'flex';
     }
 
+    function handleDonationCheckout() {
+        const amount = state.donationAmount || 5;
+        const method = state.donationMethod || 'stripe';
+        const config = window.QR_CONFIG?.payments;
+
+        if (elements.donationModal) elements.donationModal.style.display = 'none';
+
+        if (method === 'stripe') {
+            const stripeLink = config?.stripe?.donationPaymentLinkUrl;
+            if (stripeLink && !stripeLink.includes('TUO_') && !stripeLink.includes('placeholder')) {
+                showToast(`💖 Apertura checkout Stripe per donazione di ${amount}$...`);
+                setTimeout(() => {
+                    window.open(stripeLink, '_blank');
+                }, 600);
+            } else {
+                showToast(`💖 Grazie per la tua donazione di ${amount}$! Il tuo supporto significa tantissimo.`);
+            }
+        } else if (method === 'paypal') {
+            const ppUser = config?.paypal?.paypalMeUsername;
+            const donateUrl = config?.paypal?.donateUrl;
+            if (ppUser && ppUser !== 'il_tuo_username') {
+                const url = `https://www.paypal.com/paypalme/${encodeURIComponent(ppUser)}/${amount}USD`;
+                showToast(`💖 Apertura PayPal.Me per donazione di ${amount}$...`);
+                setTimeout(() => {
+                    window.open(url, '_blank');
+                }, 600);
+            } else if (donateUrl && !donateUrl.includes('TUO_BUTTON_ID')) {
+                window.open(donateUrl, '_blank');
+            } else {
+                showToast(`💖 Grazie per la tua donazione di ${amount}$!`);
+            }
+        } else if (method === 'satispay') {
+            const satispayUrl = config?.satispay?.payUrl;
+            if (satispayUrl) {
+                showToast(`💖 Apertura Satispay per la donazione...`);
+                setTimeout(() => {
+                    window.open(satispayUrl, '_blank');
+                }, 600);
+            } else {
+                showToast(`💖 Grazie per la tua donazione di ${amount}$!`);
+            }
+        }
+    }
+
     const confirmDonationBtn = document.getElementById('btn-confirm-donation-action');
     if (confirmDonationBtn) {
-        confirmDonationBtn.addEventListener('click', () => {
-            if (elements.donationModal) elements.donationModal.style.display = 'none';
-            showToast(`💖 Grazie di cuore per la tua donazione di ${state.donationAmount}$! Il tuo supporto significa tantissimo.`);
-        });
+        confirmDonationBtn.addEventListener('click', handleDonationCheckout);
+    }
+
+    // Google Sign-In Handler
+    function handleGoogleAuth() {
+        const email = prompt('Simulazione Accesso Rapido Google:\nInserisci il tuo account Google o email:', 'mario.rossi@gmail.com');
+        if (email && email.includes('@')) {
+            const name = email.split('@')[0].replace(/[._-]/g, ' ');
+            const formattedName = name.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+            const googleUser = {
+                id: 'goog_' + Date.now(),
+                name: formattedName,
+                email: email.toLowerCase().trim(),
+                provider: 'google',
+                isPro: false,
+                registeredAt: new Date().toISOString()
+            };
+            setActiveSession(googleUser);
+            state.user = googleUser;
+            closeAuthModal();
+            updateAuthAndProUI();
+            showToast(`🎉 Accesso completato con successo come ${googleUser.name}!`);
+        }
+    }
+
+    // Check URL parameters for return after Stripe payment
+    function checkPaymentReturnParams() {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('pro_activated') === 'true' || params.get('session_id') || params.get('payment_status') === 'success') {
+                if (state.user) {
+                    activateProPlanForUser();
+                    showToast('🎉 Pagamento Stripe completato con successo! Il tuo piano PRO è attivo.');
+                } else {
+                    showToast('🎉 Pagamento ricevuto! Accedi o registrati per associare la licenza PRO.');
+                    openAuthModal('login');
+                }
+                const cleanUrl = window.location.origin + window.location.pathname;
+                window.history.replaceState({}, document.title, cleanUrl);
+            }
+        } catch (e) {
+            console.warn(e);
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -1485,4 +1624,5 @@ document.addEventListener('DOMContentLoaded', function() {
     initEvents();
     updateAuthAndProUI();
     checkCookieConsent();
+    checkPaymentReturnParams();
 });

@@ -728,9 +728,17 @@
                     <div class="form-group">
                         <label class="form-label" for="login-password">Password</label>
                         <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+                        <div style="display: flex; justify-content: flex-end; margin-top: 6px;">
+                            <a href="#" id="link-forgot-password" style="font-size: 0.8rem; color: var(--accent-primary); text-decoration: none;">Password dimenticata?</a>
+                        </div>
                     </div>
                     <button type="submit" class="btn-primary" id="btn-submit-login" style="margin-top: 10px;">
                         Accedi al tuo Account
+                    </button>
+                    <div style="text-align: center; margin: 12px 0 6px; font-size: 0.8rem; color: var(--text-muted);">oppure</div>
+                    <button type="button" class="btn-secondary" id="btn-google-auth" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;">
+                        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.9C6.2 7.3 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="#FBBC05" d="M5.3 14.7c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.2C.6 9.2 0 11.5 0 14s.6 4.8 1.6 6.8l3.7-3.1z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.3-6.7-5.3L1.6 16.1C3.5 19.9 7.4 23 12 23z"/></svg>
+                        Continua con Google
                     </button>
                 </form>
             </div>
@@ -752,6 +760,11 @@
                     </div>
                     <button type="submit" class="btn-primary btn-gold" id="btn-submit-register" style="margin-top: 10px;">
                         Crea Account e Continua
+                    </button>
+                    <div style="text-align: center; margin: 12px 0 6px; font-size: 0.8rem; color: var(--text-muted);">oppure</div>
+                    <button type="button" class="btn-secondary" id="btn-google-auth-reg" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;">
+                        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.9C6.2 7.3 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="#FBBC05" d="M5.3 14.7c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.2C.6 9.2 0 11.5 0 14s.6 4.8 1.6 6.8l3.7-3.1z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.3-6.7-5.3L1.6 16.1C3.5 19.9 7.4 23 12 23z"/></svg>
+                        Registrati con Google
                     </button>
                 </form>
             </div>
@@ -815,21 +828,26 @@
             </div>
 
             <div id="pro-modal-checkout-fields">
+                <button type="button" class="btn-primary btn-gold" id="btn-confirm-pro-purchase" style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+                    Paga 5.00$ / anno con Stripe Checkout
+                </button>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); text-align: center; margin-top: 8px;">
+                    Pagamento sicuro con carta di credito, Apple Pay o Google Pay gestito da Stripe.
+                </div>
+
+                <div style="margin: 20px 0; border-top: 1px dashed var(--border-subtle); position: relative; text-align: center;">
+                    <span style="background: var(--surface-card); padding: 0 10px; position: relative; top: -10px; font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase;">Oppure attiva con codice</span>
+                </div>
+
                 <div class="form-group">
-                    <label class="form-label">Hai un codice promozionale o licenza?</label>
+                    <label class="form-label">Hai un codice promozionale o licenza offline?</label>
                     <div class="input-with-button">
                         <input type="text" id="promo-code-input" class="form-input" placeholder="Es. PRO2026">
                         <button type="button" class="btn-secondary" id="btn-apply-promo" style="width: auto; padding: 0 16px;">Applica</button>
                     </div>
-                    <span class="card-subtitle" style="font-size: 0.78rem;">Suggerimento: usa <code>PRO2026</code> per attivazione di test immediata.</span>
+                    <span class="card-subtitle" style="font-size: 0.78rem;">Suggerimento per test: usa il codice <code>PRO2026</code> per attivazione immediata.</span>
                 </div>
-
-                <button type="button" class="btn-primary btn-gold" id="btn-confirm-pro-purchase" style="margin-top: 10px;">
-                    Attiva Licenza PRO per 5$
-                </button>
-                <p style="font-size: 0.78rem; color: var(--text-muted); text-align: center; margin-top: 14px;">
-                    Pagamento sicuro Stripe Checkout / Carta di Credito. Garanzia soddisfatti o rimborsati entro 14 giorni.
-                </p>
             </div>
         </div>
     </div>
@@ -1031,6 +1049,7 @@
     </footer>
 
     <!-- Core Scripts -->
+    <script src="js/config.js"></script>
     <script src="js/qrcode-core.js"></script>
     <script src="js/qr-renderer.js"></script>
     <script src="js/app.js"></script>
